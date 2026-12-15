@@ -1,5 +1,6 @@
 "use client";
 
+import publishedEvaluation from "./public-evaluation.json";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Activity, BarChart3, BookOpen, ChevronRight, Download, Layers3, Moon, Search, ShieldCheck, Sun, Upload, Workflow } from "lucide-react";
 
@@ -27,7 +28,7 @@ const labels: Record<Grade, string> = { TruePositive:"True Positive", BenignPosi
 const pages = [{name:"Overview", icon:Activity},{name:"Alert triage",icon:Layers3},
   {name:"Model performance",icon:BarChart3},{name:"Active learning",icon:Workflow},
   {name:"Documentation",icon:BookOpen}] as const;
-const api = process.env.NEXT_PUBLIC_SENTINELAI_API_URL || "http://127.0.0.1:8000";
+const api = process.env.NEXT_PUBLIC_SENTINELAI_API_URL || "";
 const initial = "OrgId,IncidentId,AlertId,Timestamp,Category,EntityType,EvidenceRole,intake_evidence,intake_alerts,utc_hour,utc_weekday\nDEMO,DEMO-01,ALERT-01,2025-01-06T10:00:00Z,InitialAccess,User,Related,4,1,10,0\nDEMO,DEMO-02,ALERT-02,2025-01-06T11:00:00Z,Discovery,Device,Impacted,8,2,11,0\nDEMO,DEMO-03,ALERT-03,2025-01-06T12:00:00Z,Execution,Process,Related,2,1,12,0";
 const pct = (n:number) => `${(100*n).toFixed(1)}%`;
 const key = (row:Score) => `${row.OrgId}/${row.IncidentId}`;
@@ -36,6 +37,7 @@ function input(row:Score): Incident {
   return {OrgId,IncidentId,AlertId,Timestamp,Category,EntityType,EvidenceRole,intake_evidence,intake_alerts,utc_hour,utc_weekday};
 }
 async function request<T>(path:string, init?:RequestInit):Promise<T> {
+  if (!api) throw new Error("Live inference service is not configured.");
   const response=await fetch(api+path,{...init,cache:"no-store"});
   if (!response.ok) {
     const body=await response.json().catch(()=>null);
@@ -47,7 +49,7 @@ export default function Home() {
   const [section,setSection]=useState<(typeof pages)[number]["name"]>("Overview");
   const [light,setLight]=useState(false);
   const [online,setOnline]=useState<boolean|null>(null);
-  const [report,setReport]=useState<Evidence|null>(null);
+  const [report,setReport]=useState<Evidence|null>(publishedEvaluation as Evidence);
   const [rows,setRows]=useState<Score[]>([]);
   const [selected,setSelected]=useState<Score|null>(null);
   const [contributions,setContributions]=useState<Explanation[]|null>(null);
@@ -61,6 +63,7 @@ export default function Home() {
   const [message,setMessage]=useState("");
   const [problem,setProblem]=useState("");
   useEffect(()=>{
+    if (!api) { setOnline(false); return; }
     request("/ready").then(()=>setOnline(true)).catch(()=>setOnline(false));
     request<Evidence>("/evaluation").then(setReport).catch(()=>undefined);
   },[]);
@@ -106,9 +109,10 @@ export default function Home() {
       <div className="sidefoot">CET433 <span>Academic security operations</span></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div>Workspace <ChevronRight size={13}/> {section}</div><div><span className={online?"status good":"status"}>{online===null?"Checking API":online?"API ready":"API unavailable"}</span><button className="icon" aria-label={light?"Dark mode":"Light mode"} onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
+      <header className="topbar"><div>Workspace <ChevronRight size={13}/> {section}</div><div><span className={online?"status good":"status"}>{online===null?"Checking API":online?"API ready":api?"API unavailable":"Historical demo"}</span><button className="icon" aria-label={light?"Dark mode":"Light mode"} onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
       <main>
-        <div className="heading"><div><span className="eyebrow">INCIDENT RESPONSE</span><h1>{section}</h1><p>Calibrated incident prioritization with human review.</p></div><button className="primary" disabled={busy} onClick={()=>analyze(initial)}>{busy?"Scoring incidents…":"Run sample intake"}</button></div>
+        <div className="heading"><div><span className="eyebrow">INCIDENT RESPONSE</span><h1>{section}</h1><p>Calibrated incident prioritization with human review.</p></div><button className="primary" disabled={busy||!online} onClick={()=>analyze(initial)}>{busy?"Scoring incidents…":"Run sample intake"}</button></div>
+        {!api&&<div className="notice" role="status">Historical demo. Live scoring is unavailable here. Use SentinelAI Local for inference, SHAP, and analyst review.</div>}
         {problem&&<div className="notice error" role="alert">{problem}</div>}
         {message&&<div className="notice" role="status">{message}</div>}
         {section==="Overview"&&<>
@@ -116,7 +120,7 @@ export default function Home() {
           <div className="grid"><article className="panel"><h2>Live risk distribution</h2><p>Incidents scored in this browser session</p>{rows.length ? [0,25,50,75].map(low=>{const count=rows.filter(r=>r.risk_score>=low&&(low===75||r.risk_score<low+25)).length;return <Bar key={low} label={`${low}–${low+25}`} value={count/rows.length} detail={String(count)}/>;}) : <p className="empty">Run a sample or upload a CSV to populate the queue.</p>}</article>
           <article className="panel"><h2>Measured champion</h2><p>Historical GUIDE temporal holdout</p>{champion?<><div className="big">{champion.winner}</div><Bar label="Macro F1" value={champion.calibrated_test.classification["macro avg"]["f1-score"]} detail={pct(champion.calibrated_test.classification["macro avg"]["f1-score"])}/><Bar label="Precision@100" value={champion.calibrated_test.ranking["100"].precision} detail={pct(champion.calibrated_test.ranking["100"].precision)}/></>:<p className="empty">Evaluation data is unavailable.</p>}</article></div></>}
         {section==="Alert triage"&&<article className="panel">
-          <div className="paneltop"><div><h2>Ranked incident queue</h2><p>Highest calibrated True Positive probability first.</p></div><div className="tools"><label className="secondary"><Upload size={16}/> Upload CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={upload}/></label><button className="secondary" disabled={!filtered.length} onClick={exportCsv}><Download size={16}/>Export</button></div></div>
+          <div className="paneltop"><div><h2>Ranked incident queue</h2><p>Highest calibrated True Positive probability first.</p></div><div className="tools"><label className="secondary"><Upload size={16}/> Upload CSV<input type="file" accept=".csv,text/csv" disabled={busy||!online} onChange={upload}/></label><button className="secondary" disabled={!filtered.length} onClick={exportCsv}><Download size={16}/>Export</button></div></div>
           <div className="filters"><label><Search size={16}/><input aria-label="Search incidents" placeholder="Search incident, alert, category" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
             <select aria-label="Predicted grade" value={grade} onChange={e=>{setGrade(e.target.value as Grade|"");setPage(0);}}><option value="">All grades</option>{Object.entries(labels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
             <label>Minimum risk <input aria-label="Minimum risk" type="number" min={0} max={100} value={minRisk} onChange={e=>{setMinRisk(Number(e.target.value));setPage(0);}}/></label></div>

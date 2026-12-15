@@ -47,3 +47,9 @@ storage. Do not use the serverless working directory for feedback or model
 promotion.
 
 No production deployment URL is verified.
+
+For a local frontend/API run, set
+`NEXT_PUBLIC_SENTINELAI_API_URL=http://127.0.0.1:8000` before starting or
+building the frontend. When no API URL is configured, the browser enters
+an explicitly labeled historical demonstration mode. It shows aggregate
+measured results and disables upload and live scoring.
