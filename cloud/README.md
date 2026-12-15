@@ -68,3 +68,22 @@ neither PostgreSQL nor a separately configured durable SQLite directory is
 available, writes fail closed. The database integration and a physical
 restart were verified against an isolated local PostgreSQL 14 instance.
 This does not establish persistence on a hosted provider.
+
+## Protected candidate worker
+
+On a compatible trusted host, mount the same durable state directory for
+the API and worker. Place the champion under `models/champion.joblib` and
+the five verified private Parquet partitions under `development/`.
+Set `SENTINELAI_ENABLE_TRAINING=1` only on that protected installation.
+The API exposes entropy-selected development records and accepts reviewed
+labels only for canonical pool incident keys. Separate review storage
+keeps evaluation and general-purpose analyst feedback outside training.
+
+Use the authenticated `POST /admin/training` route to enqueue one job.
+Execute `PYTHONPATH=src:. python -m cloud.api.training_queue` from the worker
+to process it. `GET /admin/training` reports persisted status and
+`GET /admin/registry` reports its candidate metrics. Training occurs
+outside the HTTP request, uses the existing promotion gate, and never
+promotes automatically. A process lock coordinates workers sharing the
+same local filesystem. A serverless temporary directory cannot support
+this mode. No hosted worker is configured.

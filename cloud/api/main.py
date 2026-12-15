@@ -275,3 +275,77 @@ def rollback_model():
         except (ValueError, OSError) as exc:
             raise HTTPException(409, "No rollback is available.") from exc
     return model()
+
+
+class DevelopmentReview(BaseModel):
+    organization: ShortText
+    incident: ShortText
+    label: Label
+    analyst: Annotated[str, Field(min_length=1, max_length=80)]
+    note: Annotated[str, Field(max_length=1000)] = ""
+
+
+def training_root():
+    if os.getenv("SENTINELAI_ENABLE_TRAINING") != "1":
+        raise HTTPException(503, "The protected candidate worker is disabled.")
+    root = durable_root()
+    if not (root / "development/pool.parquet").is_file():
+        raise HTTPException(503, "Permitted worker partitions are missing.")
+    return root
+
+
+@app.get("/admin/development", dependencies=[Depends(require_admin)])
+def development_queue():
+    import pandas as pd
+    from sentinelai.active_learning import entropy
+    from sentinelai.data import model_inputs
+    from sentinelai.feedback import history
+
+    root = training_root()
+    pool = pd.read_parquet(root / "development/pool.parquet")
+    reviewed = {(item["organization"], item["incident"])
+                for item in history(root / "development_reviews.sqlite")}
+    allowed = [(str(org), str(incident)) not in reviewed
+               for org, incident in zip(pool.OrgId, pool.IncidentId)]
+    available = pool.loc[allowed].copy()
+    if available.empty:
+        return []
+    current = bundle()
+    available["entropy"] = entropy(current["calibrated"].predict_proba(model_inputs(available)))
+    return json_rows(available[REQUIRED + ["entropy"]].nlargest(30, "entropy"))
+
+
+@app.post("/admin/development/review", dependencies=[Depends(require_admin)])
+def review_development(review: DevelopmentReview):
+    import pandas as pd
+    from sentinelai.feedback import record
+
+    root = training_root()
+    pool = pd.read_parquet(root / "development/pool.parquet")
+    incident = pool.loc[pool.OrgId.astype(str).eq(review.organization)
+                        & pool.IncidentId.astype(str).eq(review.incident)]
+    if len(incident) != 1:
+        raise HTTPException(404, "Incident is outside the permitted development pool.")
+    try:
+        record(root / "development_reviews.sqlite", incident.iloc[0], review.label,
+               review.analyst, review.note, "Reviewed", bundle().get("version", "initial"))
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {"status": "saved"}
+
+
+@app.post("/admin/training", status_code=202, dependencies=[Depends(require_admin)])
+def queue_training():
+    from cloud.api.training_queue import enqueue
+
+    try:
+        return enqueue(training_root())
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@app.get("/admin/training", dependencies=[Depends(require_admin)])
+def training_status():
+    from cloud.api.training_queue import read_job
+
+    return read_job(training_root()) or {"status": "idle"}
