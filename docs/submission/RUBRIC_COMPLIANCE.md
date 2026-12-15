@@ -10,7 +10,7 @@
 | Working prototype and demo | 2 | Streamlit scored 200 holdout records. Chrome verified new CSV upload and rendered SHAP | VERIFIED |
 | Report and business case | 1.5 | Twelve-page report PDF renders with evidence tables, screenshots and evaluation figures | VERIFIED |
 | Oral defense and individual contribution | 1.5 | Notes, timing, defense questions and contribution template. Only the actual team can record its work and answer in the defense | EXTERNALLY BLOCKED |
-| Colab and shared GitHub | — | Colab-compatible notebook and local Git repository. Hosted execution and publication unverified | INCOMPLETE |
+| Colab and shared GitHub | — | Private GitHub source published. Colab notebook uploaded. Hosted notebook execution is awaiting Terms of Service acceptance | INCOMPLETE |
 | Active-learning stretch | — | Equal-budget offline experiment, real candidate retrain, correctly rejected candidate, and controlled promotion plus rollback test | VERIFIED |
 | Optional text classifier | — | GUIDE feature schema lacks suitable natural-language descriptions | NOT APPLICABLE |
 | Optional LLM summary | — | Offline summary and mocked Ollama response verified. Live Ollama unavailable locally | IMPLEMENTED BUT UNVERIFIED |

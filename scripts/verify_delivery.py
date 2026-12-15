@@ -53,7 +53,12 @@ def main():
         print(f"{name}: {verify_archive(OUTPUTS / name, prefix, root, required)} matching files")
     exported = OUTPUTS / "SentinelAI_Delivery.md"
     assert exported.read_bytes() == (ROOT / "FINAL_DELIVERY.md").read_bytes()
+    alias = OUTPUTS / "FINAL_DELIVERY.md"
+    if alias.exists():
+        assert alias.read_bytes() == exported.read_bytes()
     files = [*(OUTPUTS / name for name in REQUIRED), exported]
+    if alias.exists():
+        files.append(alias)
     with (OUTPUTS / "SentinelAI_SHA256SUMS.txt").open("w") as checksums:
         for path in files:
             with path.open("rb") as source:

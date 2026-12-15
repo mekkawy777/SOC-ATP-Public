@@ -53,3 +53,18 @@ For a local frontend/API run, set
 building the frontend. When no API URL is configured, the browser enters
 an explicitly labeled historical demonstration mode. It shows aggregate
 measured results and disables upload and live scoring.
+
+## Persistent reviewer storage
+
+Set `SENTINELAI_DATABASE_URL` on the API server to a private PostgreSQL
+connection string. Apply the versioned review migration with
+`PYTHONPATH=src:. .venv/bin/python -m cloud.api.migrate` using a database
+role permitted to initialize the schema. The runtime role only needs to
+insert and read review rows. Use TLS for remote connections and keep the
+database URL and `SENTINELAI_ADMIN_TOKEN` on the API server.
+
+The API uses PostgreSQL for review writes and reads when configured. If
+neither PostgreSQL nor a separately configured durable SQLite directory is
+available, writes fail closed. The database integration and a physical
+restart were verified against an isolated local PostgreSQL 14 instance.
+This does not establish persistence on a hosted provider.

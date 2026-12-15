@@ -9,6 +9,7 @@ from threading import BoundedSemaphore, Lock
 from typing import Annotated, Literal
 
 import joblib
+from psycopg import Error as DatabaseError
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
@@ -72,7 +73,7 @@ def require_admin(authorization: Annotated[str | None, Header()] = None):
     secret = os.getenv("SENTINELAI_ADMIN_TOKEN")
     if not secret:
         raise HTTPException(503, "Administrative operations are disabled.")
-    if not hmac.compare_digest(authorization or "", "Bearer " + secret):
+    if not hmac.compare_digest((authorization or "").encode(), ("Bearer " + secret).encode()):
         raise HTTPException(401, "Administrative authorization required.")
 
 
@@ -217,25 +218,32 @@ def explain_incident(incident: Incident):
         shap_slot.release()
 
 
+def review_store():
+    from cloud.api.review_store import PostgresReviews, SQLiteReviews
+
+    database = os.getenv("SENTINELAI_DATABASE_URL")
+    return PostgresReviews(database) if database else SQLiteReviews(durable_root() / "reviews.sqlite")
+
+
 @app.post("/admin/feedback", dependencies=[Depends(require_admin)])
 def save_feedback(review: Review):
-    from sentinelai.feedback import record
-
-    root = durable_root()
     row = dataframe([review.incident]).iloc[0]
     try:
-        record(root / "reviews.sqlite", row, review.label, review.analyst, review.note,
-               review.status, bundle().get("version", "initial"))
+        review_store().save(row, review.label, review.analyst, review.note,
+                            review.status, bundle().get("version", "initial"))
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+    except DatabaseError as exc:
+        raise HTTPException(503, "Durable review storage unavailable.") from exc
     return {"status": "saved"}
 
 
 @app.get("/admin/feedback", dependencies=[Depends(require_admin)])
 def feedback_history():
-    from sentinelai.feedback import history
-
-    return history(durable_root() / "reviews.sqlite")[:100]
+    try:
+        return review_store().list()
+    except DatabaseError as exc:
+        raise HTTPException(503, "Durable review storage unavailable.") from exc
 
 
 @app.get("/admin/registry", dependencies=[Depends(require_admin)])
