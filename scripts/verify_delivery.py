@@ -19,6 +19,7 @@ REQUIRED = {
         "Phase2_Final_Report.pdf", "Phase2_Final_Report.docx", "Phase2_Presentation.pptx",
         "MACOS_DEPLOYMENT.md", "RUBRIC_COMPLIANCE.md", "ORAL_DEFENSE.md",
         "figures/dashboard_queue.png", "figures/dashboard_investigation.png",
+        "COLAB_RUN.md", "SOC-ATP_Colab_Executed.ipynb", "SOC-ATP_Colab_Demo.zip",
     },
 }
 LAUNCHERS = {"start.sh", "stop.sh", "setup.sh", "Start_SOC-ATP.command",
