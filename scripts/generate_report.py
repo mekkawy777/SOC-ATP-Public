@@ -27,7 +27,7 @@ def report_sections():
     base = m["baseline_test"]["classification"]
     champion = m["calibrated_test"]
     return [
-        ("SentinelAI", [
+        ("SOC-ATP", [
             "AI SOC Alert Triage and Prioritization",
             "CET433 Project 5 | Elsewedy University of Technology | Fall 2026",
             "Phase 2 technical report",
@@ -37,7 +37,7 @@ def report_sections():
         ], []),
         ("Customer and analyst workflow", [
             "Enterprise SOCs and managed security service providers receive alerts from multiple detection systems. Analysts group related evidence, determine incident disposition and escalate cases needing investigation. Limited review capacity makes ranking valuable when alerts arrive faster than the team can investigate.",
-            "The analyst opens the ordered queue, reviews intake evidence and a probability explanation, and records a confirmed label and investigation status. SentinelAI stores this decision independently of the predicted class. Operational review remains a human responsibility.",
+            "The analyst opens the ordered queue, reviews intake evidence and a probability explanation, and records a confirmed label and investigation status. SOC-ATP stores this decision independently of the predicted class. Operational review remains a human responsibility.",
             "True Positive indicates a genuine security incident. Benign Positive indicates a valid detection of benign activity. False Positive indicates an incorrect detection. GUIDE grades apply to an incident and may appear repeatedly across its evidence records.",
             "For triage, precision measures how many prioritized incidents are genuine. Recall measures how many genuine incidents the queue surfaces under a chosen capacity or policy. Macro F1 gives the three labels equal weight and supports model comparison across imbalanced classes.",
         ], []),
@@ -90,12 +90,12 @@ def report_sections():
             "The threshold uses an illustrative cost of one unit per review and 20 units per missed True Positive. These values express an operational preference and are not industry cost estimates.",
             f"At a {m['threshold']:.0%} threshold, the model flags {m['test_review_count']:,} of {m['partitions']['test']['size']:,} held-out incidents and leaves {m['test_tp_below_threshold']:,} genuine incidents below threshold. At five minutes per review, the deferred workload corresponds to {m['estimated_test_review_hours_saved']:.1f} hours compared with reviewing all incidents.",
             "The hours estimate assumes deferred incidents receive no immediate review and equals deferred count multiplied by the assumed handling time. At 2 or 10 minutes each, the estimate scales to 40% or 200% of the five-minute estimate. A real deployment must account for later review of deferred cases, escalation costs and changing prevalence.",
-            "The offline dashboard loads locally generated artifacts and stores reviews in SQLite. Native macOS deployment uses Python 3.12, a project-local environment and Streamlit. Run setup.sh once, then start.sh to open the dashboard and stop.sh to stop it. The Start_SentinelAI.command launcher also starts the service. SQLite reviews and model versions survive restarts. Docker files are retained for potential future use. Container execution was not verified. The prototype should remain private until reviewer authentication, access controls and retention policies are implemented.",
+            "The primary macOS application uses Next.js and FastAPI with a separate local training worker. Both services bind to localhost. Run Start_SOC-ATP.command to open the dashboard and Stop_SOC-ATP.command to stop it. The Streamlit backup starts from Start_SOC-ATP_Streamlit.command. SQLite reviews and versioned artifacts persist across restarts. The core application runs offline after setup.",
         ], []),
         ("Limitations, conclusion and references", [
             "The experiment uses one sampled dataset release, one intake timestamp per incident and one temporal holdout. Later context may be essential for hard cases. New organizations, detector mixes and shifted labeling policy require external validation before operational adoption.",
             "The historical benchmark lacks suitable natural-language alert descriptions in the selected schema, so the fitted models use tabular features. Review hours are scenario estimates. Historical feedback replay models label acquisition and cannot substitute for a real analyst deployment.",
-            "SentinelAI demonstrated a measured gain over the Logistic Regression baseline while keeping a visible record of ranking errors, input degradation and promotion decisions. Next steps include validation on independent organizations and fresh analyst feedback under documented review practices.",
+            "SOC-ATP demonstrated a measured gain over the Logistic Regression baseline while keeping a visible record of ranking errors, input degradation and promotion decisions. Next steps include validation on independent organizations and fresh analyst feedback under documented review practices.",
             "Elsewedy University of Technology. CET433 Project Ideas, Fall 2026. Pages 1, 2, 7 and 11.",
             "Microsoft. Microsoft Security Incident Prediction, version 2. Kaggle. https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction",
             "Community Data License Agreement - Permissive, Version 2.0. https://cdla.dev/permissive-2-0/",

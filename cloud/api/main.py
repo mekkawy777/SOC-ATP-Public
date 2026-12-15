@@ -1,4 +1,4 @@
-"""Bounded HTTP interface to the preserved SentinelAI pipeline."""
+"""Bounded HTTP interface to the preserved SOC-ATP pipeline."""
 import hashlib
 import hmac
 import json
@@ -13,6 +13,8 @@ from psycopg import Error as DatabaseError
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
+
+from cloud.api.request_limits import RequestLimits
 
 from sentinelai.data import CLASSES
 from sentinelai.inference import REQUIRED, read_intake, score
@@ -60,7 +62,8 @@ class Review(BaseModel):
     status: Literal["In review", "Reviewed", "Escalated"] = "Reviewed"
 
 
-app = FastAPI(title="SentinelAI", version="1.0")
+app = FastAPI(title="SOC-ATP", version="1.0")
+app.add_middleware(RequestLimits, max_body=MAX_BODY, rate_per_minute=int(os.getenv("SENTINELAI_REQUESTS_PER_MINUTE", "60")))
 origins = [value.strip() for value in os.getenv("SENTINELAI_CORS_ORIGINS", "").split(",") if value.strip()]
 if origins:
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
@@ -70,7 +73,7 @@ registry_lock = Lock()
 
 
 def require_admin(authorization: Annotated[str | None, Header()] = None):
-    secret = os.getenv("SENTINELAI_ADMIN_TOKEN")
+    secret = None if os.getenv("SENTINELAI_READ_ONLY") == "1" else os.getenv("SENTINELAI_ADMIN_TOKEN")
     if not secret:
         raise HTTPException(503, "Administrative operations are disabled.")
     if not hmac.compare_digest((authorization or "").encode(), ("Bearer " + secret).encode()):
@@ -110,21 +113,6 @@ def bundle():
         return load_verified(path, path.stat().st_mtime_ns, expected)
     except (OSError, ValueError, KeyError) as exc:
         raise HTTPException(503, "Verified model unavailable.") from exc
-
-
-@app.middleware("http")
-async def cap_public_request(request, call_next):
-    from starlette.responses import JSONResponse
-
-    size = request.headers.get("content-length")
-    if size and (not size.isdecimal() or int(size) > MAX_BODY):
-        return JSONResponse({"detail": "Request exceeds 1 MiB."}, status_code=413)
-    if request.method == "POST" and size is None:
-        return JSONResponse({"detail": "A bounded Content-Length is required."}, status_code=411)
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Cache-Control"] = "no-store"
-    return response
 
 
 def json_rows(frame):

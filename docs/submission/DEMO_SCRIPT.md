@@ -1,6 +1,6 @@
-# SentinelAI demo
+# SOC-ATP demo
 
-1. Start the dashboard with `./start.sh` or double-click `Start_SentinelAI.command`.
+1. Start the dashboard with `./start.sh` or double-click `Start_SOC-ATP.command`.
 2. Open the held-out GUIDE queue. Explain the difference between a risk score,
    a multiclass prediction and the analyst's final disposition.
 3. Select an incident and request the SHAP explanation. Describe the feature

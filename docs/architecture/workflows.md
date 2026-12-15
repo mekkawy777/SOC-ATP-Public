@@ -1,4 +1,4 @@
-# SentinelAI architecture
+# SOC-ATP architecture
 
 ## System and data flow
 
@@ -9,7 +9,7 @@ flowchart LR
   C --> D[Partition by intake time]
   D --> E[Benchmark fitting and calibration]
   E --> F[Trusted local model artifact]
-  F --> G[Streamlit analyst dashboard]
+  F --> G[Next.js dashboard via local FastAPI]
   H[Intake CSV] --> G
   G --> I[SQLite review history]
 ```

@@ -38,10 +38,10 @@ if [[ -s "$STATE" ]]; then
     fi
     URL="http://127.0.0.1:$SAVED_PORT"
     if ! curl -fsS --max-time 1 "$URL/_stcore/health" >/dev/null 2>&1; then
-      echo "The recorded SentinelAI server is unresponsive. Run ./stop.sh before retrying." >&2
+      echo "The recorded SOC-ATP server is unresponsive. Run ./stop.sh before retrying." >&2
       exit 1
     fi
-    echo "SentinelAI is already running at $URL"
+    echo "SOC-ATP is already running at $URL"
     open_browser
     exit 0
   fi
@@ -68,7 +68,7 @@ printf '%s %s\n' "$PID" "$PORT" > "$STATE"
 for ((attempt=0; attempt<60; attempt++)); do
   if ! kill -0 "$PID" 2>/dev/null; then break; fi
   if curl -fsS --max-time 1 "$URL/_stcore/health" >/dev/null 2>&1; then
-    echo "SentinelAI is running at $URL"
+    echo "SOC-ATP is running at $URL"
     open_browser
     exit 0
   fi

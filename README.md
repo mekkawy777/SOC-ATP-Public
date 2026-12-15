@@ -1,68 +1,36 @@
-# SentinelAI
+# SOC-ATP
 
-CET433 Project 5 at Elsewedy University of Technology. SentinelAI is a defensive
-SOC triage prototype. It ranks incident intake snapshots for analyst review and
-records separate analyst decisions.
+**AI SOC Alert Triage and Prioritization** is CET433 Project 5. It helps SOC
+analysts rank incoming incidents, inspect model explanations and review
+uncertain examples for active learning.
 
-## Reproduce the benchmark
+## Start on macOS
 
-Use Python 3.12. Install the OpenMP runtime on macOS if LightGBM cannot load it.
+1. Use Python 3.12 and Node.js 22 or newer.
+2. Double-click `Start_SOC-ATP.command`. The first launch installs dependencies
+   and builds the frontend. Subsequent launches use the installed packages.
+3. Open the default browser at http://127.0.0.1:3000.
+4. Double-click `Stop_SOC-ATP.command` to stop the primary app.
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt
-PYTHONPATH=src .venv/bin/python -m pytest -q
-PYTHONPATH=src .venv/bin/python scripts/train_models.py
-PYTHONPATH=src .venv/bin/python -m streamlit run app/main.py
-```
+The primary app uses Next.js and FastAPI. Both bind to localhost. The launcher
+also starts the protected training worker. The Streamlit backup is
+`Start_SOC-ATP_Streamlit.command`, and `./stop.sh` stops that backup.
+The local administrator credential is stored in the private
+`.runtime/analyst-token.txt` file. Keep it off shared documents and archives.
 
-Place the official [Microsoft GUIDE archive](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction)
-at `data/raw/guide.zip`. Keep raw data local. The benchmark samples whole
-organization–incident groups from the official training member, uses one
-snapshot per incident and holds out the latest snapshots for evaluation.
-The publisher's official test member is evaluated separately with the frozen model.
+## Model and evidence
 
-The dashboard consumes one row per intake incident. The benchmark writes the
-input schema as a demonstration CSV to `artifacts/demo.csv`. Joblib artifacts
-must originate from the local training or registry process. The dashboard
-uses SQLite for analyst decisions and keeps development-pool reviews separate
-from demo and upload reviews.
+The app loads the original calibrated Random Forest champion. Microsoft
+GUIDE v2 is available from [the publisher](https://www.kaggle.com/datasets/microsoft/microsoft-security-incident-prediction).
+The project includes the model and measured results needed for an offline
+demonstration after setup. See [architecture](docs/architecture/workflows.md),
+[deployment](docs/deployment/macOS.md) and the [model card](docs/model/MODEL_CARD.md).
 
-## Native macOS deployment
+## Academic resources
 
-```sh
-./setup.sh
-./start.sh
-./stop.sh
-```
+The editable materials and rubric audit are under `docs/submission/`.
+The [Colab notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv)
+is an academic companion. Its hosted execution remains pending.
 
-Run setup once. Start opens the default browser after checking the local
-model and dependencies. You can also double-click `Start_SentinelAI.command`.
-The core works offline after setup. Local SQLite reviews and model versions
-remain in the project directories during stop and restart. See
-[macOS deployment](docs/deployment/macOS.md) for portability and port options.
-Docker files are retained as an optional future approach. Docker container
-execution was not verified.
-
-## Portable demo and submission
-
-The portable ZIP includes the trained model and separate development partitions.
-It excludes the original GUIDE ZIP and local SQLite review histories. The
-derived benchmark data is from Microsoft GUIDE v2 under CDLA-Permissive-2.0.
-Reinstall dependencies in the extracted folder, then run the dashboard.
-Download GUIDE separately if you plan to regenerate the benchmark.
-
-The sequential Colab notebooks are under `notebooks/`. The integrated notebook
-covers the same workflow in a single file. See `docs/submission/` for the
-editable academic files, screenshots, and defense materials.
-
-See the [model card](docs/model/MODEL_CARD.md) and
-[dataset record](docs/model/DATASET_RECORD.md) for provenance, evaluation
-scope, monitoring limits and model update policy.
-
-## Cloud application
-
-See [cloud setup](cloud/README.md) for the separately runnable Next.js dashboard
-and FastAPI service. The cloud interface uses the preserved Python champion
-and SHAP pipeline. Local integration has been verified. No online deployment
-URL has been verified.
+The [private source repository](https://github.com/mekkawy777/SOC-ATP)
+contains the application code and project skills.

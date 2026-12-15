@@ -16,18 +16,18 @@ def main():
         f"data/processed/{partition}.parquet"
         for partition in ("base", "pool", "gate", "calibration", "policy")
     ]
-    archive = OUTPUTS / "SentinelAI_Portable_Project.zip"
+    archive = OUTPUTS / "SOC-ATP_Portable_Project.zip"
     with ZipFile(archive, "w", ZIP_DEFLATED) as package:
         for name in sorted(set(names)):
             source = ROOT / name
             if source.is_file():
-                package.write(source, "SentinelAI/" + name)
+                package.write(source, "SOC-ATP/" + name)
     with ZipFile(archive) as package:
         assert package.testzip() is None
-        assert "SentinelAI/models/champion.joblib" in package.namelist()
+        assert "SOC-ATP/models/champion.joblib" in package.namelist()
         assert all("/data/raw/" not in name and not name.endswith(".sqlite")
                    for name in package.namelist())
-    academic = OUTPUTS / "SentinelAI_Academic_Submission.zip"
+    academic = OUTPUTS / "SOC-ATP_Academic_Submission.zip"
     submission = ROOT / "docs/submission"
     with ZipFile(academic, "w", ZIP_DEFLATED) as package:
         for path in sorted(submission.rglob("*")):

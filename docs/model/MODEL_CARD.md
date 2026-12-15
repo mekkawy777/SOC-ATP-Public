@@ -1,4 +1,4 @@
-# SentinelAI model card
+# SOC-ATP model card
 
 ## Intended use
 

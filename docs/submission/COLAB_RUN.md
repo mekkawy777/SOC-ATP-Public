@@ -1,11 +1,11 @@
 # Reproduce the notebook in Google Colab
 
-[Open the uploaded SentinelAI notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv).
+[Open the uploaded SOC-ATP notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv).
 Access follows the Google Drive permissions on the uploaded file. Colab
 currently displays a terms-of-service prompt before opening the editor.
 
 Use a Python 3.12 runtime. To verify the released measurements without
-retraining, open the file pane and upload `SentinelAI_Portable_Project.zip`
+retraining, open the file pane and upload `SOC-ATP_Portable_Project.zip`
 to the runtime's session storage. Insert a setup cell before the existing
 code cells and execute:
 
@@ -14,11 +14,11 @@ import os
 from pathlib import Path
 from zipfile import ZipFile
 
-release = Path("/content/SentinelAI_Portable_Project.zip")
+release = Path("/content/SOC-ATP_Portable_Project.zip")
 with ZipFile(release) as archive:
     archive.extractall("/content")
 
-os.environ["SENTINELAI_PROJECT_DIR"] = "/content/SentinelAI"
+os.environ["SENTINELAI_PROJECT_DIR"] = "/content/SOC-ATP"
 os.environ["SENTINELAI_NOTEBOOK_REUSE"] = "1"
 ```
 
@@ -29,7 +29,7 @@ active-learning outputs. If the runtime lacks pandas or Plotly, enable
 bundle does not include the original GUIDE archive or local review history.
 
 For a full reproduction, place the official GUIDE archive at
-`/content/SentinelAI/data/raw/guide.zip` and use
+`/content/SOC-ATP/data/raw/guide.zip` and use
 `SENTINELAI_NOTEBOOK_REUSE=0` and `SENTINELAI_NOTEBOOK_INSTALL=1`. The
 notebook then invokes the benchmark under the selected kernel.
 

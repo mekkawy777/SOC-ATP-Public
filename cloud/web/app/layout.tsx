@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SentinelAI | Incident Triage",
+  title: "SOC-ATP | Incident Triage",
   description: "Defensive incident prioritization and analyst review.",
 };
 

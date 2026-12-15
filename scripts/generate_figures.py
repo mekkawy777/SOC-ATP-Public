@@ -1,4 +1,4 @@
-"""Render publication figures from measured SentinelAI artifacts."""
+"""Render publication figures from measured SOC-ATP artifacts."""
 import json
 from pathlib import Path
 

@@ -23,7 +23,7 @@ Statuses reflect available evidence and do not predict marks.
 - Launch and stop passed from an extracted folder with spaces in its path.
 - On restart, the SQLite database and champion file hashes were unchanged.
 - The extracted release scored 200 incidents, rendered SHAP and passed all seven tests.
-- Docker configuration is retained for future use. Docker execution was not verified.
+- Local-only operation uses Next.js and FastAPI, with a native Streamlit backup.
 
 The editable Word and PowerPoint files rendered successfully in LibreOffice.
 Both slide decks were visually reviewed. In the relocated native release,

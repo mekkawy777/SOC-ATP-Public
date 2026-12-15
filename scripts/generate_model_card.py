@@ -13,7 +13,7 @@ def main():
     robustness = read_artifact("robustness")
     champion = metrics["calibrated_test"]
     model = metrics["winner"]
-    text = f"""# SentinelAI model card
+    text = f"""# SOC-ATP model card
 
 ## Intended use
 

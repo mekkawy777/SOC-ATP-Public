@@ -9,7 +9,7 @@ def main():
     if not url:
         raise SystemExit("Configure SENTINELAI_DATABASE_URL before migrating.")
     PostgresReviews(url).migrate()
-    print("SentinelAI review migration applied.")
+    print("SOC-ATP review migration applied.")
 
 
 if __name__ == "__main__":

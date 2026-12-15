@@ -6,21 +6,23 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUTS = ROOT.parent / "outputs"
 REQUIRED = {
-    "SentinelAI_Portable_Project.zip": {
-        "start.sh", "stop.sh", "setup.sh", "Start_SentinelAI.command",
+    "SOC-ATP_Portable_Project.zip": {
+        "start.sh", "stop.sh", "setup.sh", "Start_SOC-ATP.command",
+        "Stop_SOC-ATP.command", "Start_SOC-ATP_Streamlit.command",
         "models/champion.joblib", "data/processed/pool.parquet",
         "app/main.py", "artifacts/metrics.json", "artifacts/official_test.json",
         "artifacts/retraining_verification.json", "artifacts/global_shap.csv",
-        "notebooks/SentinelAI.ipynb",
+        "notebooks/SOC-ATP.ipynb",
     },
-    "SentinelAI_Academic_Submission.zip": {
+    "SOC-ATP_Academic_Submission.zip": {
         "Phase1_Proposal.pdf", "Phase1_Proposal.docx", "Phase1_Presentation.pptx",
         "Phase2_Final_Report.pdf", "Phase2_Final_Report.docx", "Phase2_Presentation.pptx",
         "MACOS_DEPLOYMENT.md", "RUBRIC_COMPLIANCE.md", "ORAL_DEFENSE.md",
         "figures/dashboard_queue.png", "figures/dashboard_investigation.png",
     },
 }
-LAUNCHERS = {"start.sh", "stop.sh", "setup.sh", "Start_SentinelAI.command"}
+LAUNCHERS = {"start.sh", "stop.sh", "setup.sh", "Start_SOC-ATP.command",
+             "Stop_SOC-ATP.command", "Start_SOC-ATP_Streamlit.command"}
 
 
 def verify_archive(path, prefix, source, required):
@@ -49,9 +51,9 @@ def main():
     for name, required in REQUIRED.items():
         portable = "Portable" in name
         root = ROOT if portable else ROOT / "docs/submission"
-        prefix = "SentinelAI" if portable else "submission"
+        prefix = "SOC-ATP" if portable else "submission"
         print(f"{name}: {verify_archive(OUTPUTS / name, prefix, root, required)} matching files")
-    exported = OUTPUTS / "SentinelAI_Delivery.md"
+    exported = OUTPUTS / "SOC-ATP_Delivery.md"
     assert exported.read_bytes() == (ROOT / "FINAL_DELIVERY.md").read_bytes()
     alias = OUTPUTS / "FINAL_DELIVERY.md"
     if alias.exists():
@@ -59,7 +61,18 @@ def main():
     files = [*(OUTPUTS / name for name in REQUIRED), exported]
     if alias.exists():
         files.append(alias)
-    with (OUTPUTS / "SentinelAI_SHA256SUMS.txt").open("w") as checksums:
+    backend = OUTPUTS / "SOC-ATP_Cloud_Backend.zip"
+    if backend.exists():
+        with ZipFile(backend) as package:
+            assert package.testzip() is None
+            names = package.namelist()
+            assert "app.py" in names and "models/champion.joblib" in names
+            assert all(not name.startswith("data/") and not name.endswith(".sqlite") for name in names)
+            model = package.read("models/champion.joblib")
+            assert sha256(model).hexdigest() in package.read("app.py").decode()
+            assert model == (ROOT / "models/champion.joblib").read_bytes()
+        files.append(backend)
+    with (OUTPUTS / "SOC-ATP_SHA256SUMS.txt").open("w") as checksums:
         for path in files:
             with path.open("rb") as source:
                 print(f"{file_digest(source, 'sha256').hexdigest()}  {path.name}", file=checksums)

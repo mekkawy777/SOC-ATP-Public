@@ -3,7 +3,7 @@
 import AnalystPanel from "./analyst-panel";
 import publishedEvaluation from "./public-evaluation.json";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
-import { Activity, BarChart3, BookOpen, ChevronRight, Download, Layers3, Moon, Search, ShieldCheck, Sun, Upload, Workflow } from "lucide-react";
+import { Activity, BarChart3, BookOpen, ChevronRight, Download, Layers3, Moon, Search, Sun, Upload, Workflow } from "lucide-react";
 
 type Grade = "TruePositive" | "BenignPositive" | "FalsePositive";
 type Incident = {
@@ -29,7 +29,7 @@ const labels: Record<Grade, string> = { TruePositive:"True Positive", BenignPosi
 const pages = [{name:"Overview", icon:Activity},{name:"Alert triage",icon:Layers3},
   {name:"Model performance",icon:BarChart3},{name:"Active learning",icon:Workflow},
   {name:"Documentation",icon:BookOpen}] as const;
-const api = process.env.NEXT_PUBLIC_SENTINELAI_API_URL || "";
+const api = "/api";
 const initial = "OrgId,IncidentId,AlertId,Timestamp,Category,EntityType,EvidenceRole,intake_evidence,intake_alerts,utc_hour,utc_weekday\nDEMO,DEMO-01,ALERT-01,2025-01-06T10:00:00Z,InitialAccess,User,Related,4,1,10,0\nDEMO,DEMO-02,ALERT-02,2025-01-06T11:00:00Z,Discovery,Device,Impacted,8,2,11,0\nDEMO,DEMO-03,ALERT-03,2025-01-06T12:00:00Z,Execution,Process,Related,2,1,12,0";
 const pct = (n:number) => `${(100*n).toFixed(1)}%`;
 const key = (row:Score) => `${row.OrgId}/${row.IncidentId}`;
@@ -99,13 +99,13 @@ export default function Home() {
     const columns=["OrgId","IncidentId","AlertId","prediction","risk_score","p_TruePositive","p_BenignPositive","p_FalsePositive"] as const;
     const cell=(value:unknown)=>{ let s=String(value??"");if (/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
     const url=URL.createObjectURL(new Blob([columns.join(",")+"\n"+filtered.map(row=>columns.map(c=>cell(row[c])).join(",")).join("\n")],{type:"text/csv"}));
-    const link=document.createElement("a");link.href=url;link.download="sentinelai-queue.csv";link.click();URL.revokeObjectURL(url);
+    const link=document.createElement("a");link.href=url;link.download="soc-atp-queue.csv";link.click();URL.revokeObjectURL(url);
   }
   const champion=report?.metrics;
   const counts=Object.keys(labels).map(k=>({grade:k as Grade,count:rows.filter(row=>row.prediction===k).length}));
   return <div className={`shell ${light?"light":""}`}>
     <aside className="sidebar">
-      <div className="brand"><div className="brandmark"><ShieldCheck size={23}/></div><div>SentinelAI<small>SOC WORKSPACE</small></div></div>
+      <div className="brand"><div className="brandmark"><img src="/brand/icon.svg" alt="" width={26} height={26}/></div><div>SOC-ATP<small>SOC WORKSPACE</small></div></div>
       <nav aria-label="Workspace">{pages.map(({name,icon:Icon})=><button key={name} onClick={()=>setSection(name)} className={section===name?"nav active":"nav"}><Icon size={18}/>{name}</button>)}</nav>
       <div className="sidefoot">CET433 <span>Academic security operations</span></div>
     </aside>
@@ -113,7 +113,7 @@ export default function Home() {
       <header className="topbar"><div>Workspace <ChevronRight size={13}/> {section}</div><div><span className={online?"status good":"status"}>{online===null?"Checking API":online?"API ready":api?"API unavailable":"Historical demo"}</span><button className="icon" aria-label={light?"Dark mode":"Light mode"} onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
       <main>
         <div className="heading"><div><span className="eyebrow">INCIDENT RESPONSE</span><h1>{section}</h1><p>Calibrated incident prioritization with human review.</p></div><button className="primary" disabled={busy||!online} onClick={()=>analyze(initial)}>{busy?"Scoring incidents…":"Run sample intake"}</button></div>
-        {!api&&<div className="notice" role="status">Historical demo. Live scoring is unavailable here. Use SentinelAI Local for inference, SHAP, and analyst review.</div>}
+        {!api&&<div className="notice" role="status">Historical demo. Live scoring is unavailable here. Use SOC-ATP Local for inference, SHAP, and analyst review.</div>}
         {problem&&<div className="notice error" role="alert">{problem}</div>}
         {message&&<div className="notice" role="status">{message}</div>}
         {section==="Overview"&&<>
@@ -134,7 +134,7 @@ export default function Home() {
         {section==="Model performance"&&<article className="panel"><h2>Chronological model comparison</h2><p>Measured historical metrics from the same benchmark used by the native app.</p>{champion&&Object.entries(champion.comparison).map(([name,entry])=><Bar key={name} label={name} value={entry.cv_macro_f1} detail={entry.cv_macro_f1.toFixed(3)}/>)}{champion&&<><h3>Review capacity</h3>{Object.entries(champion.calibrated_test.ranking).map(([k,m])=><p key={k}>Top {k} · Precision {pct(m.precision)} · Recall {pct(m.recall)}</p>)}</>}{report&&<><h3>Robustness</h3>{Object.entries(report.robustness).map(([n,v])=><p key={n}>{n.replaceAll("_"," ")} · Macro F1 {v.macro_f1.toFixed(3)}</p>)}</>}</article>}
         {section==="Active learning"&&<article className="panel"><h2>Three-seed acquisition experiment</h2><p>Historical GUIDE grades simulate analyst labels. Candidate creation and promotion remain protected.</p>{report&&[100,400].map(budget=><div key={budget}><h3>{budget} labels</h3>{["entropy","random"].map(strategy=>{const set=report.active_learning.rounds.filter(r=>r.labels===budget&&r.strategy===strategy);const avg=set.reduce((sum,r)=>sum+r.macro_f1,0)/set.length;return <Bar key={strategy} label={strategy} value={avg} detail={avg.toFixed(4)}/>;})}</div>)}</article>}
         {section==="Active learning"&&<AnalystPanel api={api}/>}
-        {section==="Documentation"&&<article className="panel"><h2>SentinelAI</h2><p>CET433 Project 5 · AI SOC Alert Triage and Prioritization.</p><h3>Model and dataset</h3><p>Microsoft GUIDE v2. Calibrated Random Forest trained on observation-time incident features.</p><h3>Responsible review</h3><p>Risk scores guide triage. Verify the underlying evidence before an escalation or final disposition.</p><h3>Native deployment</h3><p>Run setup.sh and start.sh from the portable project. The local app supports offline review and model updates.</p><a href="https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv">Open the Colab notebook</a></article>}
+        {section==="Documentation"&&<article className="panel"><h2>SOC-ATP</h2><p>CET433 Project 5 · AI SOC Alert Triage and Prioritization.</p><h3>Model and dataset</h3><p>Microsoft GUIDE v2. Calibrated Random Forest trained on observation-time incident features.</p><h3>Responsible review</h3><p>Risk scores guide triage. Verify the underlying evidence before an escalation or final disposition.</p><h3>Native deployment</h3><p>Open Start_SOC-ATP.command from the project folder. Use the Streamlit launcher as a backup.</p><a href="https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv">Open the Colab notebook</a></article>}
       </main>
     </div>
   </div>;

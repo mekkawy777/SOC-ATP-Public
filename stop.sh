@@ -4,7 +4,7 @@ ROOT="$(cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$ROOT"
 STATE=".runtime/server.pid"
 if [[ ! -s "$STATE" ]]; then
-  echo "No SentinelAI server started by ./start.sh is running."
+  echo "No SOC-ATP server started by ./start.sh is running."
   exit 0
 fi
 if [[ "${1:-}" != --with-lifecycle-lock && -x .venv/bin/python ]]; then
@@ -25,4 +25,4 @@ if [[ "$PID" =~ ^[0-9]+$ ]] && kill -0 "$PID" 2>/dev/null; then
   fi
 fi
 : > "$STATE"
-echo "SentinelAI stopped. Project data remains in place."
+echo "SOC-ATP stopped. Project data remains in place."

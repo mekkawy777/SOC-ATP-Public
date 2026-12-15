@@ -25,8 +25,8 @@ POOL_DB = ROOT / "artifacts/pool_reviews.sqlite"
 DEMO = ROOT / "artifacts/demo.csv"
 DB = ROOT / "artifacts/reviews.sqlite"
 
-st.set_page_config(page_title="SentinelAI", page_icon="🛡️", layout="wide")
-st.title("SentinelAI")
+st.set_page_config(page_title="SOC-ATP", page_icon="🛡️", layout="wide")
+st.title("SOC-ATP")
 st.caption("SOC incident triage and analyst review")
 
 if not MODEL.exists() or not DEMO.exists():
@@ -75,7 +75,7 @@ with queue:
         values = export[column].astype("string")
         flagged = values.str.match(r"^[\s]*[=+@-]", na=False)
         export[column] = values.where(~flagged, "'" + values)
-    st.download_button("Export visible queue", export.to_csv(index=False), "sentinelai-queue.csv",
+    st.download_button("Export visible queue", export.to_csv(index=False), "soc-atp-queue.csv",
                        mime="text/csv")
     st.dataframe(visible[["OrgId", "IncidentId", "AlertId", "Category", "prediction",
                           "risk_score", "priority_review"]], hide_index=True,

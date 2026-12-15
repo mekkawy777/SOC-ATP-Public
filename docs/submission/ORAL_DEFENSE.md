@@ -1,4 +1,4 @@
-# SentinelAI oral defense
+# SOC-ATP oral defense
 
 1. **Who is the customer?** An enterprise SOC or managed security service provider with constrained analyst review capacity.
 2. **Where does the prototype fit?** It ranks incident intake records immediately before analyst triage.

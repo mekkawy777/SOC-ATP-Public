@@ -10,5 +10,3 @@
   the composite key, UTC fields, evidence counts and file size.
 - **Candidate cannot be promoted.** Review its independent gate scores and
   check that its recorded parent still matches the active model.
-- **Docker command unavailable.** Start a Docker daemon with Compose support
-  or use the verified local Streamlit entry point.

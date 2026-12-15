@@ -15,10 +15,10 @@ def main():
     metrics = json.loads(Path("artifacts/metrics.json").read_text())
     eda = json.loads(Path("artifacts/eda.json").read_text())
     base = metrics["baseline_test"]
-    title = "SentinelAI phase 1 proposal"
+    title = "SOC-ATP phase 1 proposal"
     context = "CET433 • Elsewedy University of Technology • Fall 2026"
     sections = [
-        ("Problem and customer", "Enterprise SOCs and managed security service providers must triage more alerts than analysts can review immediately. SentinelAI prioritizes incidents for review and keeps investigation decisions with the analyst."),
+        ("Problem and customer", "Enterprise SOCs and managed security service providers must triage more alerts than analysts can review immediately. SOC-ATP prioritizes incidents for review and keeps investigation decisions with the analyst."),
         ("Analyst workflow", "A detection becomes an alert and related alerts are grouped into an incident. The analyst checks the intake evidence, reviews the proposed priority, records a disposition and escalates when required."),
         ("Dataset and schema", f"Microsoft GUIDE v2, CDLA-Permissive-2.0. The benchmark reads {eda['selected_evidence_rows']:,} sampled evidence rows and produces {eda['incident_snapshots']:,} incident snapshots. Organization and incident IDs identify records. The model uses intake category, entity type, evidence role, counts and UTC time."),
         ("Label contract", "True Positive is a genuine security incident. Benign Positive is valid detection of benign activity. False Positive is an incorrect detection. GUIDE provides an incident grade shared by its evidence rows."),

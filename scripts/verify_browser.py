@@ -37,7 +37,7 @@ def main():
                     route.abort()
             page.route("**/*", local_only)
         page.goto(f"http://127.0.0.1:{args.port}", wait_until="domcontentloaded")
-        expect(page.get_by_role("heading", name="SentinelAI")).to_be_visible(timeout=30_000)
+        expect(page.get_by_role("heading", name="SOC-ATP")).to_be_visible(timeout=30_000)
         expect(page.get_by_text("Held-out GUIDE demo")).to_be_visible()
         expect(page.locator("[data-testid=stDataFrame] canvas").first).to_be_visible(timeout=30_000)
         if not args.no_screenshots:
