@@ -17,7 +17,7 @@ type Score = Incident & {
 type Explanation = { Feature: string; "SHAP contribution": number };
 type Metrics = { winner: string; comparison: Record<string, {cv_macro_f1:number}>;
   calibrated_test: { ranking: Record<string, {precision:number; recall:number}>;
-    classification: Record<string, {"f1-score":number; precision:number; recall:number}>;
+    classification: {"macro avg": {"f1-score":number; precision:number; recall:number}};
     confusion_matrix:number[][]; confusion_labels: string[];
   };
 };
