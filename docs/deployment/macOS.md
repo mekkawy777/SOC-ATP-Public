@@ -18,3 +18,5 @@ databases. Session logs and the protected analyst credential stay under
 `.runtime/`, outside the delivery archive. The training worker uses only
 trusted preparation data and requires explicit authenticated review and
 training actions. Promotion is a separate explicit action.
+
+Docker is an optional future deployment method. Docker was not verified for this release.
