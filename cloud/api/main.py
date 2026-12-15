@@ -1,0 +1,269 @@
+"""Bounded HTTP interface to the preserved SentinelAI pipeline."""
+import hashlib
+import hmac
+import json
+import os
+from functools import lru_cache
+from pathlib import Path
+from threading import BoundedSemaphore, Lock
+from typing import Annotated, Literal
+
+import joblib
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict, Field
+
+from sentinelai.data import CLASSES
+from sentinelai.inference import REQUIRED, read_intake, score
+
+ROOT = Path(os.getenv("SENTINELAI_ROOT", Path(__file__).resolve().parents[2]))
+MAX_BODY = 1024 * 1024
+Label = Literal["TruePositive", "BenignPositive", "FalsePositive"]
+ShortText = Annotated[str, Field(min_length=1, max_length=120)]
+
+
+class Incident(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    OrgId: ShortText
+    IncidentId: ShortText
+    AlertId: ShortText
+    Timestamp: ShortText
+    Category: ShortText | None = None
+    EntityType: ShortText | None = None
+    EvidenceRole: ShortText | None = None
+    intake_evidence: int = Field(ge=1, le=100000)
+    intake_alerts: int = Field(ge=1, le=100000)
+    utc_hour: int = Field(ge=0, le=23)
+    utc_weekday: int = Field(ge=0, le=6)
+
+
+class Batch(BaseModel):
+    incidents: list[Incident] = Field(min_length=1, max_length=500)
+
+
+class Result(Incident):
+    prediction: Label
+    risk_score: float
+    priority_review: bool
+    uncertainty: float
+    p_TruePositive: float
+    p_BenignPositive: float
+    p_FalsePositive: float
+
+
+class Review(BaseModel):
+    incident: Incident
+    label: Label
+    analyst: Annotated[str, Field(min_length=1, max_length=80)]
+    note: Annotated[str, Field(max_length=1000)] = ""
+    status: Literal["In review", "Reviewed", "Escalated"] = "Reviewed"
+
+
+app = FastAPI(title="SentinelAI", version="1.0")
+origins = [value.strip() for value in os.getenv("SENTINELAI_CORS_ORIGINS", "").split(",") if value.strip()]
+if origins:
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type", "Authorization"])
+shap_slot = BoundedSemaphore(1)
+registry_lock = Lock()
+
+
+def require_admin(authorization: Annotated[str | None, Header()] = None):
+    secret = os.getenv("SENTINELAI_ADMIN_TOKEN")
+    if not secret:
+        raise HTTPException(503, "Administrative operations are disabled.")
+    if not hmac.compare_digest(authorization or "", "Bearer " + secret):
+        raise HTTPException(401, "Administrative authorization required.")
+
+
+def durable_root():
+    configured = os.getenv("SENTINELAI_STATE_DIR")
+    if not configured:
+        raise HTTPException(503, "Durable writable storage is not configured.")
+    root = Path(configured)
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+@lru_cache(maxsize=2)
+def load_verified(path: Path, modified: int, expected_hash: str | None):
+    del modified
+    if expected_hash:
+        with path.open("rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest() != expected_hash:
+                raise ValueError("Model checksum mismatch.")
+    return joblib.load(path)
+
+
+def bundle():
+    from sentinelai.model_registry import active_path
+
+    configured = os.getenv("SENTINELAI_STATE_DIR")
+    try:
+        path = active_path(Path(configured) / "models") if configured else ROOT / "models/champion.joblib"
+        candidate = path.name != "champion.joblib"
+        if candidate:
+            expected = json.loads(path.with_suffix(".json").read_text())["artifact_sha256"]
+        else:
+            expected = os.getenv("SENTINELAI_MODEL_SHA256")
+        return load_verified(path, path.stat().st_mtime_ns, expected)
+    except (OSError, ValueError, KeyError) as exc:
+        raise HTTPException(503, "Verified model unavailable.") from exc
+
+
+@app.middleware("http")
+async def cap_public_request(request, call_next):
+    from starlette.responses import JSONResponse
+
+    size = request.headers.get("content-length")
+    if size and (not size.isdecimal() or int(size) > MAX_BODY):
+        return JSONResponse({"detail": "Request exceeds 1 MiB."}, status_code=413)
+    if request.method == "POST" and size is None:
+        return JSONResponse({"detail": "A bounded Content-Length is required."}, status_code=411)
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def json_rows(frame):
+    return json.loads(frame.to_json(orient="records", date_format="iso", double_precision=15))
+
+
+def validated(raw):
+    try:
+        return read_intake(raw)
+    except (ValueError, UnicodeError) as exc:
+        raise HTTPException(422, "Invalid intake CSV or inconsistent intake fields.") from exc
+
+
+def dataframe(incidents):
+    import pandas as pd
+
+    return validated(pd.DataFrame([incident.model_dump() for incident in incidents]).to_csv(index=False).encode())
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready():
+    current = bundle()
+    return {"status": "ready", "model": current["name"]}
+
+
+@app.get("/schema")
+def schema():
+    return {"required_csv_columns": REQUIRED, "classes": CLASSES, "csv_max_bytes": MAX_BODY}
+
+
+@app.get("/model")
+def model():
+    current = bundle()
+    return {"name": current["name"], "threshold": current["threshold"],
+            "version": current.get("version", "initial")}
+
+
+@app.get("/evaluation")
+def evaluation():
+    return {name: json.loads((ROOT / "artifacts" / f"{name}.json").read_text())
+            for name in ("metrics", "robustness", "active_learning", "official_test", "curve_metrics")}
+
+
+@app.post("/infer", response_model=Result)
+def infer(incident: Incident):
+    return json_rows(score(dataframe([incident]), bundle()))[0]
+
+
+@app.post("/infer/batch", response_model=list[Result])
+def infer_batch(batch: Batch):
+    return json_rows(score(dataframe(batch.incidents), bundle()))
+
+
+@app.post("/infer/csv", response_model=list[Result])
+async def infer_csv(request: Request):
+    from starlette.concurrency import run_in_threadpool
+
+    if request.headers.get("content-type", "").split(";")[0] != "text/csv":
+        raise HTTPException(415, "Send text/csv.")
+    payload = bytearray()
+    async for chunk in request.stream():
+        payload.extend(chunk)
+        if len(payload) > MAX_BODY:
+            raise HTTPException(413, "Request exceeds 1 MiB.")
+    frame = await run_in_threadpool(validated, bytes(payload))
+    if len(frame) > 500:
+        raise HTTPException(422, "Limit each cloud request to 500 records.")
+    return await run_in_threadpool(lambda: json_rows(score(frame, bundle())))
+
+
+@app.post("/explain")
+def explain_incident(incident: Incident):
+    import pandas as pd
+    from sentinelai.explainability import explain
+
+    if not shap_slot.acquire(blocking=False):
+        raise HTTPException(429, "An explanation is already running.")
+    try:
+        current = bundle()
+        row = score(dataframe([incident]), current).iloc[0]
+        reference = pd.read_csv(ROOT / "artifacts/shap_background.csv")
+        return {"output": "Uncalibrated True Positive probability",
+                "prediction": json_rows(row.to_frame().T)[0],
+                "contributions": json_rows(explain(current, row, reference))}
+    finally:
+        shap_slot.release()
+
+
+@app.post("/admin/feedback", dependencies=[Depends(require_admin)])
+def save_feedback(review: Review):
+    from sentinelai.feedback import record
+
+    root = durable_root()
+    row = dataframe([review.incident]).iloc[0]
+    try:
+        record(root / "reviews.sqlite", row, review.label, review.analyst, review.note,
+               review.status, bundle().get("version", "initial"))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"status": "saved"}
+
+
+@app.get("/admin/feedback", dependencies=[Depends(require_admin)])
+def feedback_history():
+    from sentinelai.feedback import history
+
+    return history(durable_root() / "reviews.sqlite")[:100]
+
+
+@app.get("/admin/registry", dependencies=[Depends(require_admin)])
+def registry():
+    from sentinelai.model_registry import candidate_history
+
+    return {"active": model(), "candidates": candidate_history(durable_root() / "models")}
+
+
+@app.post("/admin/registry/{version}/promote", dependencies=[Depends(require_admin)])
+def promote_model(version: str):
+    from sentinelai.model_registry import promote
+
+    with registry_lock:
+        try:
+            promote(durable_root() / "models", version)
+        except (ValueError, OSError) as exc:
+            raise HTTPException(409, "Candidate cannot be promoted.") from exc
+    return model()
+
+
+@app.post("/admin/registry/rollback", dependencies=[Depends(require_admin)])
+def rollback_model():
+    from sentinelai.model_registry import rollback
+
+    with registry_lock:
+        try:
+            rollback(durable_root() / "models")
+        except (ValueError, OSError) as exc:
+            raise HTTPException(409, "No rollback is available.") from exc
+    return model()

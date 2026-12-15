@@ -1,0 +1,49 @@
+# SentinelAI Cloud
+
+This workspace contains a Next.js dashboard and a FastAPI adapter to the
+existing Random Forest inference pipeline. No model training is needed.
+
+## Local verification
+
+From the SentinelAI project root, use two terminals:
+
+```sh
+.venv/bin/python -m pip install -r cloud/api/requirements.txt
+SENTINELAI_CORS_ORIGINS=http://127.0.0.1:3000 PYTHONPATH=src:. \
+  .venv/bin/python -m uvicorn cloud.api.main:app --host 127.0.0.1 --port 8000
+```
+
+```sh
+cd cloud/web
+npm ci
+npm run dev -- --hostname 127.0.0.1
+```
+
+Open http://127.0.0.1:3000 and run the built-in fictional sample intake.
+The API provides interactive documentation at http://127.0.0.1:8000/docs.
+CSV inputs are limited to 500 incidents and 1 MiB per request.
+
+Administrative endpoints fail closed unless an administrator bearer token is
+configured. Feedback writes additionally require a durable writable
+`SENTINELAI_STATE_DIR`. Prepare that directory out of band and place the
+trusted champion in its `models/` subdirectory before enabling writes. The
+public dashboard never receives the administrator token. The native app
+remains the supported candidate training interface while cloud workers are
+not configured.
+
+## Hosting
+
+The frontend expects `NEXT_PUBLIC_SENTINELAI_API_URL` at build time. A remotely
+hosted frontend needs an HTTPS backend and its exact origin in
+`SENTINELAI_CORS_ORIGINS`. Set `SENTINELAI_MODEL_SHA256` from the trusted
+model when preparing the runtime so the API verifies the artifact before
+loading it. Never deploy raw datasets, development pools, or local reviews
+as public assets.
+
+[Vercel's FastAPI documentation](https://vercel.com/docs/frameworks/backend/fastapi)
+sets a 500 MB Python bundle limit. Validate the function build before selecting
+this runtime for inference. Durable analyst state requires separate persistent
+storage. Do not use the serverless working directory for feedback or model
+promotion.
+
+No production deployment URL is verified.
