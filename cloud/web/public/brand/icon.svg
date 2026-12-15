@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
-  <title id="title">SOC-ATP</title>
-  <path d="M32 4 58 14v18c0 13-9 24-26 29C15 56 6 45 6 32V14Z" fill="#102634" stroke="#53ddc5" stroke-width="3"/>
-  <path d="M17 32h7v12h-7zm12-6h7v18h-7zm12-8h7v26h-7z" fill="#53ddc5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="brand"><title id="brand">SOC-ATP</title><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#91ffe0"/><stop offset="1" stop-color="#53b9ff"/></linearGradient></defs><path fill="#102536" stroke="url(#a)" stroke-width="2.4" d="M32 4 55 14v15c0 14-8 23-23 31C17 52 9 43 9 29V14Z"/><path fill="none" stroke="#4e7895" stroke-width="1" d="m32 10 17 7v12c0 10-6 17-17 24-11-7-17-14-17-24V17Z"/><path fill="url(#a)" d="M19 35h6v9h-6zm10-7h6v16h-6zm10-9h6v25h-6z"/><path d="M17 47h30" stroke="#7ee3e2" stroke-opacity=".5"/></svg>

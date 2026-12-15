@@ -1,37 +1,14 @@
-# Reproduce the notebook in Google Colab
+# SOC-ATP on Google Colab
 
-[Open the uploaded SOC-ATP notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv).
-Access follows the Google Drive permissions on the uploaded file. Colab
-currently displays a terms-of-service prompt before opening the editor.
+[Open the executed SOC-ATP notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv).
+Access follows its Google Drive permissions.
 
-Use a Python 3.12 runtime. To verify the released measurements without
-retraining, open the file pane and upload `SOC-ATP_Portable_Project.zip`
-to the runtime's session storage. Insert a setup cell before the existing
-code cells and execute:
+## Verified hosted evaluation
 
-```python
-import os
-from pathlib import Path
-from zipfile import ZipFile
+On December 15, 2026, Colab connected to a free Google Compute Engine CPU backend with Python 3.13.18. Run all completed seven code cells in order with execution counters [1] through [7]. The setup cell reported `SOC-ATP saved-artifact evaluation | Python 3.13.18` and Drive confirmed all changes were saved with outputs.
 
-release = Path("/content/SOC-ATP_Portable_Project.zip")
-with ZipFile(release) as archive:
-    archive.extractall("/content")
+To repeat this mode, upload the included `SOC-ATP_Colab_Demo.zip` in the Colab Files pane and select **Runtime → Run all**. The setup cell detects the demo archive, extracts it into the session and enables `SENTINELAI_NOTEBOOK_REUSE=1`. The resulting tables and figures read the saved benchmark, publisher test, error analysis, robustness and active-learning measurements. Session uploads expire when the runtime resets.
 
-os.environ["SENTINELAI_PROJECT_DIR"] = "/content/SOC-ATP"
-os.environ["SENTINELAI_NOTEBOOK_REUSE"] = "1"
-```
+## Training reproduction
 
-Then run the notebook in order. This path reads the preserved EDA, baseline,
-three-model comparison, publisher test, SHAP error analysis, robustness and
-active-learning outputs. If the runtime lacks pandas or Plotly, enable
-`SENTINELAI_NOTEBOOK_INSTALL=1` before continuing. The nine-megabyte project
-bundle does not include the original GUIDE archive or local review history.
-
-For a full reproduction, place the official GUIDE archive at
-`/content/SOC-ATP/data/raw/guide.zip` and use
-`SENTINELAI_NOTEBOOK_REUSE=0` and `SENTINELAI_NOTEBOOK_INSTALL=1`. The
-notebook then invokes the benchmark under the selected kernel.
-
-The six notebooks passed local execution against the frozen artifacts.
-Hosted execution requires the Colab editor and runtime to become available.
+For a separate training reproduction, use Python 3.12 and the full portable project. Put the official GUIDE ZIP at `data/raw/guide.zip` inside the extracted project, set `SENTINELAI_PROJECT_DIR` to that directory, set `SENTINELAI_NOTEBOOK_REUSE=0` and optionally set `SENTINELAI_NOTEBOOK_INSTALL=1`. The verified Colab run used saved artifacts. Training reproduction remains a separate execution mode.

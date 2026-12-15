@@ -10,7 +10,7 @@
 | Working prototype and demo | 2 | Primary dashboard verified CSV upload, real ranking and SHAP. Streamlit remains a verified local backup | VERIFIED |
 | Report and business case | 1.5 | Twelve-page report PDF renders with evidence tables, screenshots and evaluation figures | VERIFIED |
 | Oral defense and individual contribution | 1.5 | Notes, timing, defense questions and contribution template. Only the actual team can record its work and answer in the defense | EXTERNALLY BLOCKED |
-| Colab and shared GitHub | — | Private GitHub source published. Colab notebook uploaded. Hosted notebook execution is awaiting Terms of Service acceptance | INCOMPLETE |
+| Colab and shared GitHub | — | Private GitHub source published. Seven hosted code cells executed and saved in artifact-reuse mode on a free CPU runtime | PASS |
 | Active-learning stretch | — | Equal-budget offline experiment, real candidate retrain, correctly rejected candidate, and controlled promotion plus rollback test | VERIFIED |
 | Optional text classifier | — | GUIDE feature schema lacks suitable natural-language descriptions | NOT APPLICABLE |
 | Optional LLM summary | — | Offline summary and mocked Ollama response verified. Live Ollama unavailable locally | IMPLEMENTED BUT UNVERIFIED |
@@ -33,8 +33,7 @@ after stopping and restarting the native service.
 
 The integrated and five staged notebooks passed local Python 3.12 execution
 against the frozen release artifacts. The validation executed all 19 code
-cells in artifact-reuse mode. Hosted Colab execution
-remain unverified. The notebook check did not train models again.
+cells in artifact-reuse mode. Colab separately ran and saved all seven integrated cells on a free CPU runtime in the same mode.
 
 Model Analytics now displays the confusion matrix, Precision@K, Recall@K,
 one-vs-rest precision–recall curves and True Positive reliability plots.
@@ -77,4 +76,4 @@ The [GitHub repository](https://github.com/mekkawy777/SOC-ATP) is private
 and its source migration retained the existing branch history.
 The [Colab notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv)
 was renamed in place. Local Python ran all 19 code cells in artifact-reuse
-mode. Hosted execution still awaits personal acceptance of Colab's terms.
+mode. The hosted run evaluated released artifacts on Python 3.13.18. Training reproduction uses Python 3.12.

@@ -1,11 +1,12 @@
 "use client";
 
+import CommandPalette from "./command-palette";
+import Overview, { Hero, labels, type Grade } from "./overview";
 import AnalystPanel from "./analyst-panel";
 import publishedEvaluation from "./public-evaluation.json";
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, BarChart3, BookOpen, ChevronRight, Download, Layers3, Moon, Search, Sun, Upload, Workflow } from "lucide-react";
 
-type Grade = "TruePositive" | "BenignPositive" | "FalsePositive";
 type Incident = {
   OrgId: string; IncidentId: string; AlertId: string; Timestamp: string;
   Category: string | null; EntityType: string | null; EvidenceRole: string | null;
@@ -25,7 +26,6 @@ type Metrics = { winner: string; comparison: Record<string, {cv_macro_f1:number}
 type Evidence = { metrics: Metrics; robustness: Record<string, {macro_f1:number}>;
   active_learning: {rounds: {strategy:string; labels:number; macro_f1:number}[]};
 };
-const labels: Record<Grade, string> = { TruePositive:"True Positive", BenignPositive:"Benign Positive", FalsePositive:"False Positive" };
 const pages = [{name:"Overview", icon:Activity},{name:"Alert triage",icon:Layers3},
   {name:"Model performance",icon:BarChart3},{name:"Active learning",icon:Workflow},
   {name:"Documentation",icon:BookOpen}] as const;
@@ -49,6 +49,9 @@ async function request<T>(path:string, init?:RequestInit):Promise<T> {
 export default function Home() {
   const [section,setSection]=useState<(typeof pages)[number]["name"]>("Overview");
   const [light,setLight]=useState(false);
+  const intakeFile = useRef<HTMLInputElement>(null);
+  const [model,setModel]=useState<{name:string;version:string;threshold:number}|null>(null);
+  const [activity,setActivity]=useState<{rows:number;label:string;time:string}[]>([]);
   const [online,setOnline]=useState<boolean|null>(null);
   const [report,setReport]=useState<Evidence|null>(publishedEvaluation as Evidence);
   const [rows,setRows]=useState<Score[]>([]);
@@ -64,18 +67,27 @@ export default function Home() {
   const [message,setMessage]=useState("");
   const [problem,setProblem]=useState("");
   useEffect(()=>{
-    if (!api) { setOnline(false); return; }
-    request("/ready").then(()=>setOnline(true)).catch(()=>setOnline(false));
-    request<Evidence>("/evaluation").then(setReport).catch(()=>undefined);
+    let present = true;
+    async function status() {
+      try {
+        const [, current] = await Promise.all([request("/ready"),request<{name:string;version:string;threshold:number}>("/model")]);
+        if (present) {setOnline(true);setModel(current);}
+      } catch { if (present) {setOnline(false);setModel(null);} }
+    }
+    void status();
+    const poll=window.setInterval(status,15000);
+    request<Evidence>("/evaluation").then(value=>{if(present)setReport(value);}).catch(()=>undefined);
+    return ()=>{present=false;window.clearInterval(poll);};
   },[]);
   const filtered=useMemo(()=>rows.filter(row=>(!grade||grade===row.prediction)&&row.risk_score>=minRisk&&
     [row.OrgId,row.IncidentId,row.AlertId,row.Category].some(v=>v?.toLowerCase().includes(query.toLowerCase())))
     .sort((a,b)=>ascending?a.risk_score-b.risk_score:b.risk_score-a.risk_score),[rows,grade,minRisk,query,ascending]);
-  async function analyze(csv:string) {
+  async function analyze(csv:string, source="Sample intake") {
     setBusy(true); setProblem(""); setMessage("");
     try {
       const scores=await request<Score[]>("/infer/csv",{method:"POST",headers:{"Content-Type":"text/csv"},body:csv});
-      setRows(scores);setPage(0);setSelected(null);setContributions(null);setSection("Alert triage");
+      setActivity(current=>[{rows:scores.length,label:source,time:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}, ...current].slice(0,4));
+      setQuery("");setGrade("");setMinRisk(0);setRows(scores);setPage(0);setSelected(null);setContributions(null);setSection("Alert triage");
       setMessage(`${scores.length} incidents analyzed by the champion.`);
     } catch (error) {setProblem(String(error instanceof Error?error.message:error));}
     finally {setBusy(false);}
@@ -84,7 +96,7 @@ export default function Home() {
     const file=event.target.files?.[0];event.target.value="";
     if (!file) return;
     if (file.size>1048576) {setProblem("Choose a CSV smaller than 1 MiB.");return;}
-    await analyze(await file.text());
+    await analyze(await file.text(), "CSV upload");
   }
   async function explain() {
     if (!selected||explaining) return;
@@ -102,26 +114,40 @@ export default function Home() {
     const link=document.createElement("a");link.href=url;link.download="soc-atp-queue.csv";link.click();URL.revokeObjectURL(url);
   }
   const champion=report?.metrics;
-  const counts=Object.keys(labels).map(k=>({grade:k as Grade,count:rows.filter(row=>row.prediction===k).length}));
+  const descriptions = {"Alert triage":"Inspect calibrated scores, filter the queue, and review individual incidents.",
+    "Model performance":"Compare the preserved GUIDE benchmark, ranking results, and robustness checks.",
+    "Active learning":"Review the acquisition experiment and manage protected candidate workflows.",
+    "Documentation":"Understand the dataset, review safeguards, and local operation."};
+  function navigate(next: typeof section) {setSection(next);setProblem("");setMessage("");}
+  function openGrade(next:Grade) {setGrade(next);setQuery("");setMinRisk(0);setPage(0);navigate("Alert triage");}
   return <div className={`shell ${light?"light":""}`}>
     <aside className="sidebar">
       <div className="brand"><div className="brandmark"><img src="/brand/icon.svg" alt="" width={26} height={26}/></div><div>SOC-ATP<small>SOC WORKSPACE</small></div></div>
-      <nav aria-label="Workspace">{pages.map(({name,icon:Icon})=><button key={name} onClick={()=>setSection(name)} className={section===name?"nav active":"nav"}><Icon size={18}/>{name}</button>)}</nav>
+      <nav aria-label="Workspace">{pages.map(({name,icon:Icon})=><button key={name} onClick={()=>navigate(name)} aria-current={section===name?"page":undefined} className={section===name?"nav active":"nav"}><Icon size={18}/>{name}</button>)}</nav>
       <div className="sidefoot">CET433 <span>Academic security operations</span></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div>Workspace <ChevronRight size={13}/> {section}</div><div><span className={online?"status good":"status"}>{online===null?"Checking API":online?"API ready":api?"API unavailable":"Historical demo"}</span><button className="icon" aria-label={light?"Dark mode":"Light mode"} onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
+      <header className="topbar"><div>Workspace <ChevronRight size={13}/> {section}</div><div>
+        <CommandPalette commands={[...pages.map(({name})=>({label:name,action:()=>navigate(name)})),
+          {label:"Upload intake CSV",action:()=>intakeFile.current?.click(),disabled:busy||!online},
+          {label:"Run sample intake",action:()=>void analyze(initial),disabled:busy||!online},
+          {label:light?"Switch to dark mode":"Switch to light mode",action:()=>setLight(!light)}]}/>
+        <span className={online?"status good":"status"}>{online===null?"Checking API":online?"API ready":"API unavailable"}</span>
+        <button className="icon" title={light?"Dark mode":"Light mode"} aria-label={light?"Dark mode":"Light mode"} onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
       <main>
-        <div className="heading"><div><span className="eyebrow">INCIDENT RESPONSE</span><h1>{section}</h1><p>Calibrated incident prioritization with human review.</p></div><button className="primary" disabled={busy||!online} onClick={()=>analyze(initial)}>{busy?"Scoring incidents…":"Run sample intake"}</button></div>
-        {!api&&<div className="notice" role="status">Historical demo. Live scoring is unavailable here. Use SOC-ATP Local for inference, SHAP, and analyst review.</div>}
+        <input id="intake-file" ref={intakeFile} type="file" accept=".csv,text/csv" hidden onChange={upload}/>
+        <div className="page-enter" key={section}>
+        {section==="Overview"?<Hero online={online} busy={busy} intake={()=>intakeFile.current?.click()} sample={()=>void analyze(initial)}/>:
+          <div className="heading section-heading"><div><span className="eyebrow">SOC-ATP WORKSPACE</span><h1>{section}</h1><p>{descriptions[section]}</p></div>
+            {section==="Alert triage"&&<button className="primary" disabled={busy||!online} onClick={()=>analyze(initial)}>{busy?"Scoring incidents…":"Run sample intake"}</button>}</div>}
         {problem&&<div className="notice error" role="alert">{problem}</div>}
         {message&&<div className="notice" role="status">{message}</div>}
-        {section==="Overview"&&<>
-          <div className="metrics"><Metric label="Analyzed this session" value={rows.length}/>{counts.map(c=><Metric key={c.grade} label={labels[c.grade]} value={c.count}/>)}</div>
-          <div className="grid"><article className="panel"><h2>Live risk distribution</h2><p>Incidents scored in this browser session</p>{rows.length ? [0,25,50,75].map(low=>{const count=rows.filter(r=>r.risk_score>=low&&(low===75||r.risk_score<low+25)).length;return <Bar key={low} label={`${low}–${low+25}`} value={count/rows.length} detail={String(count)}/>;}) : <p className="empty">Run a sample or upload a CSV to populate the queue.</p>}</article>
-          <article className="panel"><h2>Measured champion</h2><p>Historical GUIDE temporal holdout</p>{champion?<><div className="big">{champion.winner}</div><Bar label="Macro F1" value={champion.calibrated_test.classification["macro avg"]["f1-score"]} detail={pct(champion.calibrated_test.classification["macro avg"]["f1-score"])}/><Bar label="Precision@100" value={champion.calibrated_test.ranking["100"].precision} detail={pct(champion.calibrated_test.ranking["100"].precision)}/></>:<p className="empty">Evaluation data is unavailable.</p>}</article></div></>}
+        {busy&&<div className="notice" role="status"><span className="loading-ring"/>Scoring intake locally…</div>}
+        {section==="Overview"&&<Overview rows={rows} model={model} activity={activity} busy={busy}
+          champion={champion?{name:champion.winner,f1:champion.calibrated_test.classification["macro avg"]["f1-score"],precision:champion.calibrated_test.ranking["100"].precision}:null}
+          openTriage={()=>navigate("Alert triage")} openGrade={openGrade} openModel={()=>navigate("Model performance")}/>}
         {section==="Alert triage"&&<article className="panel">
-          <div className="paneltop"><div><h2>Ranked incident queue</h2><p>Highest calibrated True Positive probability first.</p></div><div className="tools"><label className="secondary"><Upload size={16}/> Upload CSV<input type="file" accept=".csv,text/csv" disabled={busy||!online} onChange={upload}/></label><button className="secondary" disabled={!filtered.length} onClick={exportCsv}><Download size={16}/>Export</button></div></div>
+          <div className="paneltop"><div><h2>Ranked incident queue</h2><p>Highest calibrated True Positive probability first.</p></div><div className="tools"><button className="secondary" disabled={busy||!online} onClick={()=>intakeFile.current?.click()}><Upload size={16}/> Upload CSV</button><button className="secondary" disabled={!filtered.length} onClick={exportCsv}><Download size={16}/>Export</button></div></div>
           <div className="filters"><label><Search size={16}/><input aria-label="Search incidents" placeholder="Search incident, alert, category" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
             <select aria-label="Predicted grade" value={grade} onChange={e=>{setGrade(e.target.value as Grade|"");setPage(0);}}><option value="">All grades</option>{Object.entries(labels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
             <label>Minimum risk <input aria-label="Minimum risk" type="number" min={0} max={100} value={minRisk} onChange={e=>{setMinRisk(Number(e.target.value));setPage(0);}}/></label></div>
@@ -131,13 +157,22 @@ export default function Home() {
         </article>}
         {section==="Alert triage"&&selected&&<article className="panel investigation"><div className="paneltop"><div><h2>{selected.IncidentId}</h2><p>{selected.Category??"Unknown category"} · {selected.AlertId}</p></div><button className="secondary" onClick={explain} disabled={explaining}>{explaining?"Explaining…":"Generate SHAP explanation"}</button></div><div className="grid">{Object.keys(labels).map(raw=>{const grade=raw as Grade;return <Bar key={grade} label={labels[grade]} value={selected[`p_${grade}`]} detail={pct(selected[`p_${grade}`])}/>;})}</div>{contributions&&<><h3>Feature contributions</h3><p>Signed contributions to the uncalibrated True Positive probability.</p>{contributions.map(c=><Bar key={c.Feature} label={c.Feature} value={Math.min(1,Math.abs(c["SHAP contribution"])*5)} detail={c["SHAP contribution"].toFixed(4)}/>)}</>}</article>}
         {section==="Alert triage"&&selected&&<AnalystPanel api={api} incident={input(selected)}/>}
-        {section==="Model performance"&&<article className="panel"><h2>Chronological model comparison</h2><p>Measured historical metrics from the same benchmark used by the native app.</p>{champion&&Object.entries(champion.comparison).map(([name,entry])=><Bar key={name} label={name} value={entry.cv_macro_f1} detail={entry.cv_macro_f1.toFixed(3)}/>)}{champion&&<><h3>Review capacity</h3>{Object.entries(champion.calibrated_test.ranking).map(([k,m])=><p key={k}>Top {k} · Precision {pct(m.precision)} · Recall {pct(m.recall)}</p>)}</>}{report&&<><h3>Robustness</h3>{Object.entries(report.robustness).map(([n,v])=><p key={n}>{n.replaceAll("_"," ")} · Macro F1 {v.macro_f1.toFixed(3)}</p>)}</>}</article>}
-        {section==="Active learning"&&<article className="panel"><h2>Three-seed acquisition experiment</h2><p>Historical GUIDE grades simulate analyst labels. Candidate creation and promotion remain protected.</p>{report&&[100,400].map(budget=><div key={budget}><h3>{budget} labels</h3>{["entropy","random"].map(strategy=>{const set=report.active_learning.rounds.filter(r=>r.labels===budget&&r.strategy===strategy);const avg=set.reduce((sum,r)=>sum+r.macro_f1,0)/set.length;return <Bar key={strategy} label={strategy} value={avg} detail={avg.toFixed(4)}/>;})}</div>)}</article>}
+        {section==="Model performance"&&<div className="command-bento">
+          <article className="panel"><div className="eyebrow">FORWARD CROSS-VALIDATION</div><h2>Chronological model comparison</h2><p>Macro F1 across training folds.</p>
+            {champion&&Object.entries(champion.comparison).map(([name,entry])=><Bar key={name} label={name} value={entry.cv_macro_f1} detail={entry.cv_macro_f1.toFixed(3)}/>)}
+          </article>
+          <article className="panel"><div className="eyebrow">TEMPORAL HOLDOUT</div><h2>Review capacity</h2><p>Precision and recall for the highest-ranked incidents.</p>
+            {champion&&Object.entries(champion.calibrated_test.ranking).map(([k,m])=><div className="threshold-row" key={k}><strong>Top {k}</strong><span>Precision {pct(m.precision)}</span><span>Recall {pct(m.recall)}</span></div>)}
+          </article>
+          {champion&&<article className="panel"><div className="eyebrow">CLASSIFICATION</div><h2>Confusion matrix</h2><p>Rows show actual grades. Columns show predicted grades.</p><div className="tablewrap"><table className="matrix"><thead><tr><th scope="col">Grade</th>{champion.calibrated_test.confusion_labels.map(label=><th scope="col" key={label}>{labels[label as Grade]??label}</th>)}</tr></thead><tbody>{champion.calibrated_test.confusion_matrix.map((row,i)=><tr key={i}><th scope="row">{labels[champion.calibrated_test.confusion_labels[i] as Grade]}</th>{row.map((cell,j)=><td className={i===j?"matrix-diagonal":""} key={j}>{cell.toLocaleString()}</td>)}</tr>)}</tbody></table></div></article>}
+          {report&&<article className="panel"><div className="eyebrow">STRESS TESTS</div><h2>Input robustness</h2><p>Historical macro F1 under controlled categorical changes.</p>{Object.entries(report.robustness).map(([name,value])=><Bar key={name} label={name.replaceAll("_"," ")} value={value.macro_f1} detail={value.macro_f1.toFixed(3)}/>)}</article>}
+        </div>}
+        {section==="Active learning"&&<article className="panel"><div className="eyebrow">HISTORICAL EXPERIMENT</div><h2>Three-seed acquisition experiment</h2><p>Historical GUIDE grades simulate analyst labels. Candidate creation and promotion remain protected.</p><div className="grid">{report&&[100,400].map(budget=><div className="inset" key={budget}><h3>{budget} labels</h3>{["entropy","random"].map(strategy=>{const set=report.active_learning.rounds.filter(r=>r.labels===budget&&r.strategy===strategy);const avg=set.reduce((sum,r)=>sum+r.macro_f1,0)/set.length;return <Bar key={strategy} label={strategy} value={avg} detail={avg.toFixed(4)}/>;})}</div>)}</div></article>}
         {section==="Active learning"&&<AnalystPanel api={api}/>}
         {section==="Documentation"&&<article className="panel"><h2>SOC-ATP</h2><p>CET433 Project 5 · AI SOC Alert Triage and Prioritization.</p><h3>Model and dataset</h3><p>Microsoft GUIDE v2. Calibrated Random Forest trained on observation-time incident features.</p><h3>Responsible review</h3><p>Risk scores guide triage. Verify the underlying evidence before an escalation or final disposition.</p><h3>Native deployment</h3><p>Open Start_SOC-ATP.command from the project folder. Use the Streamlit launcher as a backup.</p><a href="https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv">Open the Colab notebook</a></article>}
+        </div>
       </main>
     </div>
   </div>;
 }
-function Metric({label,value}:{label:string;value:number}){return <article className="metric"><span>{label}</span><strong>{value.toLocaleString()}</strong></article>;}
 function Bar({label,value,detail}:{label:string;value:number;detail:string}){return <div className="barrow"><div><span>{label}</span><strong>{detail}</strong></div><div className="track"><span style={{width:`${Math.max(0,Math.min(1,value))*100}%`}}/></div></div>;}

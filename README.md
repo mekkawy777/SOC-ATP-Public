@@ -34,3 +34,5 @@ is an academic companion. Its hosted execution remains pending.
 
 The [private source repository](https://github.com/mekkawy777/SOC-ATP)
 contains the application code and project skills.
+
+The browser dashboard includes a keyboard command palette (Cmd/Ctrl+K), light and dark themes, and session-based risk and classification charts. See the [browser review](docs/qa/cinematic/review.md) and the [verified Colab run](docs/submission/COLAB_RUN.md).
