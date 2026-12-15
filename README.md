@@ -30,9 +30,11 @@ demonstration after setup. See [architecture](docs/architecture/workflows.md),
 
 The editable materials and rubric audit are under `docs/submission/`.
 The [Colab notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv)
-is an academic companion. Its hosted execution remains pending.
+completed all seven code cells on a free hosted CPU runtime in saved-artifact mode.
 
 The [private source repository](https://github.com/mekkawy777/SOC-ATP)
 contains the application code and project skills.
 
 The browser dashboard includes a keyboard command palette (Cmd/Ctrl+K), light and dark themes, and session-based risk and classification charts. See the [browser review](docs/qa/cinematic/review.md) and the [verified Colab run](docs/submission/COLAB_RUN.md).
+
+Docker is an optional future deployment method. Docker was not verified for this release.
