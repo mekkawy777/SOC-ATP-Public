@@ -106,6 +106,9 @@ def report_sections():
 
 def main():
     doc = Document()
+    header = doc.sections[0].header.paragraphs[0]
+    header.alignment = 2
+    header.add_run().add_picture("branding/logo-light.png", width=Inches(1.25))
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
     normal.font.size = Pt(12)
@@ -170,6 +173,7 @@ def main():
     doc.save(OUT / "Phase2_Final_Report.docx")
 
     def page_number(canvas, document):
+        canvas.drawImage("branding/logo-light.png", 452, 745, width=86, height=21, mask="auto")
         canvas.setFont("Helvetica", 9)
         canvas.drawCentredString(306, 30, str(document.page))
 

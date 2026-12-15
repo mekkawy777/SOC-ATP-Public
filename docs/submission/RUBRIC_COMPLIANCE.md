@@ -7,7 +7,7 @@
 | Baseline model and metrics | 3 | Benchmark metrics, holdout confusion matrix and per-class scores in the proposal | VERIFIED |
 | Final models and improvement | 4 | Three tuned pipelines evaluated by chronological CV. Held-out champion and original baseline metrics recorded separately | VERIFIED |
 | Evaluation, explainability and robustness | 3 | Threshold validation, SHAP false-priority and missed-TP cases, category shift tests | VERIFIED |
-| Working prototype and demo | 2 | Streamlit scored 200 holdout records. Chrome verified new CSV upload and rendered SHAP | VERIFIED |
+| Working prototype and demo | 2 | Primary dashboard verified CSV upload, real ranking and SHAP. Streamlit remains a verified local backup | VERIFIED |
 | Report and business case | 1.5 | Twelve-page report PDF renders with evidence tables, screenshots and evaluation figures | VERIFIED |
 | Oral defense and individual contribution | 1.5 | Notes, timing, defense questions and contribution template. Only the actual team can record its work and answer in the defense | EXTERNALLY BLOCKED |
 | Colab and shared GitHub | — | Private GitHub source published. Colab notebook uploaded. Hosted notebook execution is awaiting Terms of Service acceptance | INCOMPLETE |
@@ -33,7 +33,7 @@ after stopping and restarting the native service.
 
 The integrated and five staged notebooks passed local Python 3.12 execution
 against the frozen release artifacts. The validation executed all 19 code
-cells in artifact-reuse mode. Hosted Colab execution and a GitHub remote
+cells in artifact-reuse mode. Hosted Colab execution
 remain unverified. The notebook check did not train models again.
 
 Model Analytics now displays the confusion matrix, Precision@K, Recall@K,
@@ -58,3 +58,23 @@ Release-candidate recovery was verified in a freshly extracted project.
 A development review produced a candidate with parent and artifact
 checksums. A new dashboard session enumerated the saved candidate and
 the original champion remained active.
+
+## SOC-ATP final audit update
+
+The official course brief was read again from its PDF at pages 1, 2, 7 and 11.
+The branded proposal is one page and the report is twelve pages. Both
+editable files render. The two decks contain seven and eleven slides and
+both retain speaker notes. The current test suite passed 14 tests.
+
+The primary interface is Next.js and FastAPI on localhost. Its fresh-extract
+and restart evidence is under `docs/qa/`. Intake evidence includes four
+CSV error cases, batch recovery, score and risk agreement with the API,
+pagination and filters. The isolated analyst workflow covers authorization,
+development review, candidate fitting, promotion, rollback and persistence.
+The original champion stayed active in the working copy.
+
+The [GitHub repository](https://github.com/mekkawy777/SOC-ATP) is private
+and its source migration retained the existing branch history.
+The [Colab notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv)
+was renamed in place. Local Python ran all 19 code cells in artifact-reuse
+mode. Hosted execution still awaits personal acceptance of Colab's terms.

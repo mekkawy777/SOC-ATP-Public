@@ -45,6 +45,7 @@ def deck(phase, slides):
         slide = prs.slides.add_slide(prs.slide_layouts[6])
         slide.background.fill.solid()
         slide.background.fill.fore_color.rgb = color("0B1421")
+        slide.shapes.add_picture("branding/icon.png", Inches(12.0), Inches(.45), width=Inches(.62))
         rectangle(slide, .64, .77, .55, .06, "47E2BF")
         text(slide, .62, 1.05, 12, 1.4, title, 38 if index else 56, "F1F7FC", True)
         text(slide, .65, 2.48, 11.7, 1.45, headline, 27, "47E2BF", True)
@@ -57,7 +58,7 @@ def deck(phase, slides):
         if title == "Live dashboard walkthrough" and screenshot.exists():
             slide.shapes.add_picture(str(screenshot), Inches(7.28), Inches(2.1), width=Inches(5.1))
         rectangle(slide, .73, 6.86, 11.85, .015, "304253")
-        text(slide, .67, 6.97, 11.1, .34, f"CET433   /   SENTINELAI   /   PHASE {phase}", 11, "A5BED3")
+        text(slide, .67, 6.97, 11.1, .34, f"CET433   /   SOC-ATP   /   PHASE {phase}", 11, "A5BED3")
         text(slide, 12.03, 6.97, .6, .34, f"{index+1:02d}", 11, "A5BED3")
         slide.notes_slide.notes_text_frame.text = f"{seconds} seconds\n\n{notes}"
     prs.save(OUT / f"Phase{phase}_Presentation.pptx")

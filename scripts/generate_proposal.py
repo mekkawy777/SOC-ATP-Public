@@ -34,6 +34,9 @@ def main():
         ("Phase 2 plan and limits", "Compare tuned models, calibrate probabilities, evaluate Precision@K and Recall@K, and quantify review workload under a stated cost model. Show SHAP attributions and collect feedback in an isolated development pool. Category drift and low-recall operating points require explicit review."),
     ]
     doc = Document()
+    header = doc.sections[0].header.paragraphs[0]
+    header.alignment = 2
+    header.add_run().add_picture("branding/logo-light.png", width=Inches(1.1))
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
     normal.font.size = Pt(11)
@@ -54,7 +57,10 @@ def main():
     for heading, body in sections:
         story += [Paragraph(heading, styles["Heading3"]), Paragraph(body, styles["BodyText"])]
     story.append(Paragraph(f'<link href="{DATASET}">Microsoft GUIDE release and license</link>', styles["BodyText"]))
-    SimpleDocTemplate(str(OUT / "Phase1_Proposal.pdf"), topMargin=46, bottomMargin=46).build(story)
+    def brand(canvas, _):
+        canvas.drawImage("branding/logo-light.png", 452, 762, width=86, height=21, mask="auto")
+
+    SimpleDocTemplate(str(OUT / "Phase1_Proposal.pdf"), topMargin=46, bottomMargin=46).build(story, onFirstPage=brand)
 
 
 if __name__ == "__main__":
