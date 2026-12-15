@@ -67,3 +67,5 @@ Colab confirmed all seven execution counters and saved the outputs. The hosted r
 ## Cinematic browser release
 
 The new Overview displays actual session classifications and risk, ranked activity, active registry model and frozen historical benchmarks. All five pages share the updated SOC-ATP identity and both themes. The command palette supports Cmd/Ctrl+K and keyboard navigation. The layout was exercised across widths 390, 768, 1024, 1280 and 1440 in both themes. See [browser QA](docs/qa/cinematic/review.md).
+
+Docker is an optional future deployment method. Docker was not verified for this release.
