@@ -26,3 +26,10 @@ No claimed new hosted execution without runtime evidence. Local notebook executi
 
 The public source repository and release CI provide the final distribution and platform evidence after publication. 
 
+
+## Post-publication acceptance
+
+- Windows packaged verification completed successfully, including checksum, first startup, duplicate startup, actual model scoring of 100 held-out GUIDE incidents, 33 regression tests and shutdown. [Release CI](https://github.com/mekkawy777/SOC-ATP-Public/actions/runs/50685875265).
+- The main v1.1.0 Colab notebook completed all 21 cells on a standard hosted CPU runtime and the executed copy was saved in Google Drive.
+- Anonymous repository and ZIP access, ZIP integrity and SHA-256 matched the Desktop archive. [Release](https://github.com/mekkawy777/SOC-ATP-Public/releases/tag/v1.1.0).
+- Remaining human-owned tasks are genuine individual contributions and oral defense. Research-model deployment awaits validated prediction-time inputs and a compatible review pool.

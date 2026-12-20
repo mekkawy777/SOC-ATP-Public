@@ -21,3 +21,9 @@ Actual local recursive preparation from the raw archive reproduced the same five
 
 The cross-implementation experiment uses a separately frozen protocol and the original Antigravity model in its matching environment. See docs/research/IMPLEMENTATION_MERGE.md. 
 
+
+## Post-publication hosted verification
+
+The public v1.1.0 notebook completed every code cell in order, with counters 1–21, on a standard CPU Google Compute Engine backend using Python 3.13.18 and 12.67 GB RAM. All 18 pinned input hashes passed. The common model comparison output matched the local scores. The executed notebook was saved as a new Drive copy with the original notebook preserved. Colab reported all changes saved. The runtime was disconnected after verification. No premium accelerator or compute purchase was used. This run evaluates saved artifacts; actual training reproduction is recorded separately on the local machine.
+
+See the [release verification note](https://github.com/mekkawy777/SOC-ATP-Public/releases/tag/v1.1.0).
