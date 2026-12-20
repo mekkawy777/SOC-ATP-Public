@@ -36,6 +36,7 @@ def main():
         for path in sorted((ROOT / "artifacts").iterdir()):
             if path.suffix in {".json", ".csv"}:
                 add(path, "Application/artifacts/" + path.name)
+        add(ROOT / "cloud/__init__.py", "Application/cloud/__init__.py")
         add(ROOT / "models/champion.joblib", "Application/models/champion.joblib")
         for name in ("base", "pool", "gate", "calibration", "policy"):
             add(ROOT / f"data/processed/{name}.parquet", f"Application/data/processed/{name}.parquet")
@@ -75,11 +76,24 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
             release.writestr(f"SOC-ATP/Demo_Data/GUIDE_{size}.csv", buffer.getvalue())
+            keys = {(row["OrgId"], row["IncidentId"]) for row in rows}
+            assert len(keys) == size
+            stem = source.stem
+            with (DATA / "Ground_Truth" / f"{stem}_Answer.csv").open(newline="") as stream:
+                answers_reader = csv.DictReader(stream)
+                answers = [row for row in answers_reader if (row["OrgId"], row["IncidentId"]) in keys]
+            assert len(answers) == size
+            answer_buffer = io.StringIO(newline="")
+            writer = csv.DictWriter(answer_buffer, fieldnames=answers_reader.fieldnames)
+            writer.writeheader()
+            writer.writerows(answers)
+            release.writestr(f"SOC-ATP/Demo_Data/Reference/GUIDE_{size}_Labels.csv", answer_buffer.getvalue())
         add(ROOT / "docs/qa/professional-release.md", "Documentation/Verification.md")
         release.writestr("SOC-ATP/Demo_Data/README.md",
             "# Held-out Microsoft GUIDE v2 samples\n\nUpload any CSV to Alert triage. "
             "The three workloads contain 100, 1,000 and 5,000 distinct publisher-test incidents. "
-            "Use them for inference and keep them outside the development pool. "
+             "Use them for inference and keep them outside the development pool. "
+            "The Reference directory contains separate historical labels for scoring. "
             "Dataset attribution and license are in Research and Licenses.\n")
     with ZipFile(archive) as release:
         assert release.testzip() is None
