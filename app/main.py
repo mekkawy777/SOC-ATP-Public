@@ -52,7 +52,7 @@ except (ValueError, UnicodeError, pd.errors.ParserError) as exc:
 
 st.sidebar.caption("Dataset · " + ("Uploaded incidents" if upload else "Held-out GUIDE demo"))
 with st.sidebar.expander("About this prototype"):
-    st.write("CET433 · Project 5 · Elsewedy University of Technology")
+    st.write("AI SOC Alert Triage and Prioritization")
     st.write("Microsoft GUIDE v2 · CDLA-Permissive-2.0")
     st.write(f"Active model: {bundle.get('version', 'initial')} · {bundle['name']}")
     st.write("Verify evidence and record your own disposition before escalating a case.")

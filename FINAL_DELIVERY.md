@@ -69,3 +69,11 @@ Colab confirmed all seven execution counters and saved the outputs. The hosted r
 The new Overview displays actual session classifications and risk, ranked activity, active registry model and frozen historical benchmarks. All five pages share the updated SOC-ATP identity and both themes. The command palette supports Cmd/Ctrl+K and keyboard navigation. The layout was exercised across widths 390, 768, 1024, 1280 and 1440 in both themes. See [browser QA](docs/qa/cinematic/review.md).
 
 Docker is an optional future deployment method. Docker was not verified for this release.
+
+## Large CSV intake
+
+The local browser dashboard accepts a single CSV with up to 20,000 incidents
+and 5 MiB. It scores the upload through the current API in requests of at most
+500 incidents and 1 MiB and produces one globally ranked queue. Pagination,
+filters, charts and export use the combined results. See
+[bulk intake verification](docs/qa/bulk-intake.md).

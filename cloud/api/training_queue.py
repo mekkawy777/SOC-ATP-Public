@@ -1,5 +1,4 @@
 """Durable single-job queue for a separately operated trusted training worker."""
-import fcntl
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import file_digest
@@ -8,6 +7,7 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
+from sentinelai.file_lock import file_lock
 from sentinelai.model_registry import active_path
 
 
@@ -23,9 +23,11 @@ def digest(path):
 @contextmanager
 def queue_lock(root, blocking=True):
     root.mkdir(parents=True, exist_ok=True)
-    with (root / "training.lock").open("a") as handle:
+    from contextlib import ExitStack
+
+    with ExitStack() as stack:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+            stack.enter_context(file_lock(root / "training.lock", blocking))
         except BlockingIOError as exc:
             raise ValueError("A training job is already running.") from exc
         yield
@@ -64,7 +66,8 @@ def run_one(root: Path):
 
     from sentinelai.active_learning import train_candidate
     from sentinelai.feedback import history
-    from sentinelai.model_registry import candidate_history, save_candidate
+    from sentinelai.file_lock import file_lock
+from sentinelai.model_registry import candidate_history, save_candidate
 
     with queue_lock(root):
         job = read_job(root)

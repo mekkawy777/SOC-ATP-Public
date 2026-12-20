@@ -58,7 +58,7 @@ def deck(phase, slides):
         if title == "Live dashboard walkthrough" and screenshot.exists():
             slide.shapes.add_picture(str(screenshot), Inches(7.28), Inches(2.1), width=Inches(5.1))
         rectangle(slide, .73, 6.86, 11.85, .015, "304253")
-        text(slide, .67, 6.97, 11.1, .34, f"CET433   /   SOC-ATP   /   PHASE {phase}", 11, "A5BED3")
+        text(slide, .67, 6.97, 11.1, .34, f"SOC-ATP   /   PHASE {phase}", 11, "A5BED3")
         text(slide, 12.03, 6.97, .6, .34, f"{index+1:02d}", 11, "A5BED3")
         slide.notes_slide.notes_text_frame.text = f"{seconds} seconds\n\n{notes}"
     prs.save(OUT / f"Phase{phase}_Presentation.pptx")
@@ -70,7 +70,7 @@ def main():
     base = metrics["baseline_test"]["classification"]
     champion = metrics["calibrated_test"]
     phase1 = [
-        ("SOC-ATP", "An analyst review queue for SOC incidents", ["Phase 1 proposal and Logistic Regression baseline", "Elsewedy University of Technology · Fall 2026"], 40, "Introduce Project 5 and the defense team. Explain that the first phase studies triage and validates a baseline."),
+        ("SOC-ATP", "An analyst review queue for SOC incidents", ["Phase 1 proposal and Logistic Regression baseline", "Incident triage and analyst review"], 40, "Introduce the triage workflow and the team. Explain that the first phase studies triage and validates a baseline."),
         ("The triage bottleneck", "Investigators have limited review capacity", ["Enterprise SOCs and managed security service providers", "A ranked review queue helps analysts decide what to investigate first"], 90, "Describe a normal shift from incoming detection to incident review. Explain the trade-off between examining low-confidence cases and missing relevant ones."),
         ("Label contract", "An incident receives one historical grade", ["True Positive · genuine security incident", "Benign Positive · valid detection of benign activity", "False Positive · incorrect detection"], 70, "Explain the difference between a real signal and malicious behavior. Use an authorized administrative action as the benign example."),
         ("Microsoft GUIDE v2", f"{eda['incident_snapshots']:,} modeled incident snapshots", [f"{eda['selected_evidence_rows']:,} selected evidence rows", "Complete-group sample using organization and incident identifiers", "Publisher release under CDLA-Permissive-2.0"], 90, "Distinguish evidence, alerts and incidents. Explain why selecting individual rows would fragment incident history."),
@@ -79,7 +79,7 @@ def main():
         ("Phase 2 acceptance", "Rank by risk and measure the trade-off", ["Tune three algorithms with training-only chronological folds", "Evaluate SHAP, top-K ranking and workload sensitivity", "Verify feedback-driven retraining on a separate pool"], 110, "Close with the planned demonstration and criteria. Discuss the difference between ranking metrics, classifier labels and the operational cost threshold."),
     ]
     phase2 = [
-        ("SOC-ATP", "AI SOC Alert Triage and Prioritization", ["Phase 2 defense · CET433 Project 5", "Elsewedy University of Technology · Fall 2026"], 30, "Introduce the project and team. Describe the prototype as analyst decision support."),
+        ("SOC-ATP", "AI SOC Alert Triage and Prioritization", ["Phase 2 · Technical results", "Incident triage and analyst review"], 30, "Introduce the project and team. Describe the prototype as analyst decision support."),
         ("Triage under capacity limits", "Rank incidents for analyst review", ["Enterprise SOCs and managed security service providers", "Predictions, confirmed labels and investigation status remain separate"], 45, "Explain the alert review bottleneck and how an earlier review of genuine incidents creates value."),
         ("GUIDE and the intake cutoff", f"{eda['incident_snapshots']:,} incident snapshots", ["Microsoft GUIDE v2 · CDLA-Permissive-2.0", "Group by organization and incident, then freeze evidence at the first timestamp"], 55, "Explain selected columns, stable complete-group sampling and the difference between incident ground truth and representative alert references."),
         ("A temporal evaluation", "Hold out the latest 8,500 incidents", ["Three forward training folds", "Separate sigmoid calibration and policy-selection windows", "Separate analyst pool and independent promotion gate"], 55, "Explain which partitions may influence each decision. The publisher test member remains available for future external validation."),

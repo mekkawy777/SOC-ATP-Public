@@ -30,3 +30,49 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+  windows:
+    runs-on: windows-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PYTHONPATH: src
+      SOC_ATP_NO_PAUSE: "1"
+      SOC_ATP_NO_BROWSER: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: cloud/web/package-lock.json
+      - run: python -m pip install -r requirements-dev.txt -r cloud/api/requirements.txt
+      - run: python -m pytest -q tests
+      - working-directory: cloud/web
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run lint
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run typecheck
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build
+      - name: Verify launchers from a relocated path
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "SOC-ATP Vérification"
+          New-Item -ItemType Directory -Path $stage
+          Copy-Item Setup_SOC-ATP.bat,Start_SOC-ATP.bat,Stop_SOC-ATP.bat,Status_SOC-ATP.bat,Start_SOC-ATP_Streamlit.bat,Copy_Admin_Token.bat,scripts,src -Recurse -Destination $stage
+          Set-Location $stage
+          $env:PYTHONPATH = Join-Path $stage src
+          cmd /d /c Stop_SOC-ATP.bat
+          if ($LASTEXITCODE -ne 0) { throw 'Stop must be safe when not running.' }
+          $output = cmd /d /c Status_SOC-ATP.bat
+          if ($LASTEXITCODE -ne 1 -or $output -notmatch 'stopped') { throw 'Status must report a stopped application.' }
+          $output = cmd /d /c 'Start_SOC-ATP.bat 2>&1'
+          if ($LASTEXITCODE -ne 1 -or $output -notmatch 'champion.joblib') { throw 'Start must explain the missing release artifact.' }
+          $output = cmd /d /c 'Copy_Admin_Token.bat 2>&1'
+          if ($LASTEXITCODE -ne 1 -or $output -notmatch 'Start SOC-ATP') { throw 'Clipboard launcher must fail safely before startup.' }
+          exit 0

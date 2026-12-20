@@ -29,7 +29,7 @@ def report_sections():
     return [
         ("SOC-ATP", [
             "AI SOC Alert Triage and Prioritization",
-            "CET433 Project 5 | Elsewedy University of Technology | Fall 2026",
+            "SOC-ATP Technical Report",
             "Phase 2 technical report",
             "This prototype ranks incoming SOC incidents by calibrated True Positive probability and presents explanations for analyst review. It uses intake evidence and historical incident grades from Microsoft GUIDE.",
             f"The benchmark produced {e['incident_snapshots']:,} incident snapshots. In the chronological holdout, the calibrated Random Forest achieved {champion['classification']['macro avg']['f1-score']:.3f} macro F1, compared with {base['macro avg']['f1-score']:.3f} for the original Logistic Regression baseline.",
@@ -90,13 +90,12 @@ def report_sections():
             "The threshold uses an illustrative cost of one unit per review and 20 units per missed True Positive. These values express an operational preference and are not industry cost estimates.",
             f"At a {m['threshold']:.0%} threshold, the model flags {m['test_review_count']:,} of {m['partitions']['test']['size']:,} held-out incidents and leaves {m['test_tp_below_threshold']:,} genuine incidents below threshold. At five minutes per review, the deferred workload corresponds to {m['estimated_test_review_hours_saved']:.1f} hours compared with reviewing all incidents.",
             "The hours estimate assumes deferred incidents receive no immediate review and equals deferred count multiplied by the assumed handling time. At 2 or 10 minutes each, the estimate scales to 40% or 200% of the five-minute estimate. A real deployment must account for later review of deferred cases, escalation costs and changing prevalence.",
-            "The primary macOS application uses Next.js and FastAPI with a separate local training worker. Both services bind to localhost. Run Start_SOC-ATP.command to open the dashboard and Stop_SOC-ATP.command to stop it. The Streamlit backup starts from Start_SOC-ATP_Streamlit.command. SQLite reviews and versioned artifacts persist across restarts. The core application runs offline after setup. Docker was not verified.",
+            "The primary local application uses Next.js and FastAPI with a separate local training worker. Both services bind to localhost. Run Start_SOC-ATP.command to open the dashboard and Stop_SOC-ATP.command to stop it. The Streamlit backup starts from Start_SOC-ATP_Streamlit.command. SQLite reviews and versioned artifacts persist across restarts. The core application runs offline after setup. Docker was not verified.",
         ], []),
         ("Limitations, conclusion and references", [
             "The experiment uses one sampled dataset release, one intake timestamp per incident and one temporal holdout. Later context may be essential for hard cases. New organizations, detector mixes and shifted labeling policy require external validation before operational adoption.",
             "The historical benchmark lacks suitable natural-language alert descriptions in the selected schema, so the fitted models use tabular features. Review hours are scenario estimates. Historical feedback replay models label acquisition and cannot substitute for a real analyst deployment. The free hosted Colab run executed seven cells in saved-artifact mode.",
             "SOC-ATP demonstrated a measured gain over the Logistic Regression baseline while keeping a visible record of ranking errors, input degradation and promotion decisions. Next steps include validation on independent organizations and fresh analyst feedback under documented review practices.",
-            "Elsewedy University of Technology. CET433 Project Ideas, Fall 2026. Pages 1, 2, 7 and 11.",
             "Microsoft. Microsoft Security Incident Prediction, version 2. Kaggle. https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction",
             "Community Data License Agreement - Permissive, Version 2.0. https://cdla.dev/permissive-2-0/",
             "Freitas et al. AI-Driven Guided Response for Security Operations Centers with Microsoft Copilot for Security. https://arxiv.org/abs/2407.09017",

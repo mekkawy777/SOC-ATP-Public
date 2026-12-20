@@ -40,7 +40,7 @@ export function Hero({ online, busy, sample, intake }: {
       <div className="orbit-mark"><img src="/brand/icon.svg" alt="" width={104} height={104}/></div>
     </div>
     <div className="hero-content">
-      <div className="eyebrow hero-kicker"><span/> SECURITY OPERATIONS / CET433</div>
+      <div className="eyebrow hero-kicker"><span/> SECURITY OPERATIONS</div>
       <h1 aria-label="Overview">Incident command<span>.</span></h1>
       <p>Score an intake, prioritize analyst review, and inspect the evidence behind each prediction.</p>
       <div className="hero-actions">

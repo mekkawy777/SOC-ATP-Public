@@ -1,5 +1,6 @@
 "use client";
 
+import { intakeBatches, MAX_UPLOAD_BYTES } from "./csv-intake";
 import CommandPalette from "./command-palette";
 import Overview, { Hero, labels, type Grade } from "./overview";
 import AnalystPanel from "./analyst-panel";
@@ -32,7 +33,8 @@ const pages = [{name:"Overview", icon:Activity},{name:"Alert triage",icon:Layers
 const api = "/api";
 const initial = "OrgId,IncidentId,AlertId,Timestamp,Category,EntityType,EvidenceRole,intake_evidence,intake_alerts,utc_hour,utc_weekday\nDEMO,DEMO-01,ALERT-01,2025-01-06T10:00:00Z,InitialAccess,User,Related,4,1,10,0\nDEMO,DEMO-02,ALERT-02,2025-01-06T11:00:00Z,Discovery,Device,Impacted,8,2,11,0\nDEMO,DEMO-03,ALERT-03,2025-01-06T12:00:00Z,Execution,Process,Related,2,1,12,0";
 const pct = (n:number) => `${(100*n).toFixed(1)}%`;
-const key = (row:Score) => `${row.OrgId}/${row.IncidentId}`;
+const key = (row:Score) => JSON.stringify([row.OrgId,row.IncidentId]);
+const compareText = (a:string,b:string) => a < b ? -1 : a > b ? 1 : 0;
 function input(row:Score): Incident {
   const {OrgId,IncidentId,AlertId,Timestamp,Category,EntityType,EvidenceRole,intake_evidence,intake_alerts,utc_hour,utc_weekday}=row;
   return {OrgId,IncidentId,AlertId,Timestamp,Category,EntityType,EvidenceRole,intake_evidence,intake_alerts,utc_hour,utc_weekday};
@@ -63,6 +65,8 @@ export default function Home() {
   const [ascending,setAscending]=useState(false);
   const [page,setPage]=useState(0);
   const [busy,setBusy]=useState(false);
+  const [intakeStatus,setIntakeStatus]=useState("Scoring intake locally…");
+  const intakeRunning=useRef(false);
   const [explaining,setExplaining]=useState(false);
   const [message,setMessage]=useState("");
   const [problem,setProblem]=useState("");
@@ -82,21 +86,59 @@ export default function Home() {
   const filtered=useMemo(()=>rows.filter(row=>(!grade||grade===row.prediction)&&row.risk_score>=minRisk&&
     [row.OrgId,row.IncidentId,row.AlertId,row.Category].some(v=>v?.toLowerCase().includes(query.toLowerCase())))
     .sort((a,b)=>ascending?a.risk_score-b.risk_score:b.risk_score-a.risk_score),[rows,grade,minRisk,query,ascending]);
-  async function analyze(csv:string, source="Sample intake") {
-    setBusy(true); setProblem(""); setMessage("");
+  async function analyze(readCsv:()=>Promise<string>, source="Sample intake") {
+    if (intakeRunning.current) return;
+    intakeRunning.current=true;
+    setBusy(true); setProblem(""); setMessage(""); setIntakeStatus("Reading intake CSV…");
     try {
-      const scores=await request<Score[]>("/infer/csv",{method:"POST",headers:{"Content-Type":"text/csv"},body:csv});
+      const batches=intakeBatches(await readCsv());
+      const before=batches.length>1 ? await request<{version:string}>("/model") : null;
+      const scores:Score[]=[];
+      const seen=new Set<string>();
+      for (const [index,batch] of batches.entries()) {
+        const label=`Scoring batch ${index+1} of ${batches.length}`;
+        setIntakeStatus(`${label} · ${scores.length.toLocaleString()} incidents scored`);
+        try {
+          const send=()=>fetch(api+"/infer/csv",{method:"POST",headers:{"Content-Type":"text/csv"},body:batch.body,cache:"no-store"});
+          let response=await send();
+          if (response.status===429) {
+            const delay=Number(response.headers.get("Retry-After")) || 60;
+            setIntakeStatus(`${label} · API limit reached. Retrying in ${delay} seconds…`);
+            await new Promise(resolve=>setTimeout(resolve,delay*1000));
+            response=await send();
+          }
+          if (!response.ok) {
+            const body=await response.json().catch(()=>null);
+            throw new Error(typeof body?.detail==="string"?body.detail:`Request failed (${response.status}).`);
+          }
+          const result=await response.json() as Score[];
+          if (!Array.isArray(result)||result.length!==batch.count) throw new Error("The API returned an unexpected number of incidents.");
+          for (const row of result) {
+            const id=key(row);
+            if (seen.has(id)) throw new Error("The CSV contains a duplicate organization and incident pair.");
+            seen.add(id);
+            scores.push(row);
+          }
+        } catch (error) {
+          throw new Error(`Batch ${index+1} of ${batches.length}: ${error instanceof Error?error.message:String(error)}`);
+        }
+      }
+      if (before && before.version!==(await request<{version:string}>("/model")).version) {
+        throw new Error("The active model changed during scoring. Upload the CSV again.");
+      }
+      scores.sort((a,b)=>b.risk_score-a.risk_score ||
+        compareText(a.Timestamp,b.Timestamp) || compareText(a.OrgId,b.OrgId) || compareText(a.IncidentId,b.IncidentId));
       setActivity(current=>[{rows:scores.length,label:source,time:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}, ...current].slice(0,4));
-      setQuery("");setGrade("");setMinRisk(0);setRows(scores);setPage(0);setSelected(null);setContributions(null);setSection("Alert triage");
+      setQuery("");setGrade("");setMinRisk(0);setAscending(false);setRows(scores);setPage(0);setSelected(null);setContributions(null);setSection("Alert triage");
       setMessage(`${scores.length} incidents analyzed by the champion.`);
-    } catch (error) {setProblem(String(error instanceof Error?error.message:error));}
-    finally {setBusy(false);}
+    } catch (error) {setProblem(error instanceof Error?error.message:String(error));}
+    finally {intakeRunning.current=false;setBusy(false);}
   }
   async function upload(event:ChangeEvent<HTMLInputElement>) {
     const file=event.target.files?.[0];event.target.value="";
-    if (!file) return;
-    if (file.size>1048576) {setProblem("Choose a CSV smaller than 1 MiB.");return;}
-    await analyze(await file.text(), "CSV upload");
+    if (!file||intakeRunning.current) return;
+    if (file.size>MAX_UPLOAD_BYTES) {setMessage("");setProblem("Choose a CSV no larger than 5 MiB.");return;}
+    await analyze(()=>file.text(),"CSV upload");
   }
   async function explain() {
     if (!selected||explaining) return;
@@ -124,25 +166,25 @@ export default function Home() {
     <aside className="sidebar">
       <div className="brand"><div className="brandmark"><img src="/brand/icon.svg" alt="" width={26} height={26}/></div><div>SOC-ATP<small>SOC WORKSPACE</small></div></div>
       <nav aria-label="Workspace">{pages.map(({name,icon:Icon})=><button key={name} onClick={()=>navigate(name)} aria-current={section===name?"page":undefined} className={section===name?"nav active":"nav"}><Icon size={18}/>{name}</button>)}</nav>
-      <div className="sidefoot">CET433 <span>Academic security operations</span></div>
+      
     </aside>
     <div className="workspace">
       <header className="topbar"><div>Workspace <ChevronRight size={13}/> {section}</div><div>
         <CommandPalette commands={[...pages.map(({name})=>({label:name,action:()=>navigate(name)})),
           {label:"Upload intake CSV",action:()=>intakeFile.current?.click(),disabled:busy||!online},
-          {label:"Run sample intake",action:()=>void analyze(initial),disabled:busy||!online},
+          {label:"Run sample intake",action:()=>void analyze(async()=>initial),disabled:busy||!online},
           {label:light?"Switch to dark mode":"Switch to light mode",action:()=>setLight(!light)}]}/>
         <span className={online?"status good":"status"}>{online===null?"Checking API":online?"API ready":"API unavailable"}</span>
         <button className="icon" title={light?"Dark mode":"Light mode"} aria-label={light?"Dark mode":"Light mode"} onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
       <main>
         <input id="intake-file" ref={intakeFile} type="file" accept=".csv,text/csv" hidden onChange={upload}/>
         <div className="page-enter" key={section}>
-        {section==="Overview"?<Hero online={online} busy={busy} intake={()=>intakeFile.current?.click()} sample={()=>void analyze(initial)}/>:
+        {section==="Overview"?<Hero online={online} busy={busy} intake={()=>intakeFile.current?.click()} sample={()=>void analyze(async()=>initial)}/>:
           <div className="heading section-heading"><div><span className="eyebrow">SOC-ATP WORKSPACE</span><h1>{section}</h1><p>{descriptions[section]}</p></div>
-            {section==="Alert triage"&&<button className="primary" disabled={busy||!online} onClick={()=>analyze(initial)}>{busy?"Scoring incidents…":"Run sample intake"}</button>}</div>}
+            {section==="Alert triage"&&<button className="primary" disabled={busy||!online} onClick={()=>analyze(async()=>initial)}>{busy?"Scoring incidents…":"Run sample intake"}</button>}</div>}
         {problem&&<div className="notice error" role="alert">{problem}</div>}
         {message&&<div className="notice" role="status">{message}</div>}
-        {busy&&<div className="notice" role="status"><span className="loading-ring"/>Scoring intake locally…</div>}
+        {busy&&<div className="notice" role="status"><span className="loading-ring"/>{intakeStatus}</div>}
         {section==="Overview"&&<Overview rows={rows} model={model} activity={activity} busy={busy}
           champion={champion?{name:champion.winner,f1:champion.calibrated_test.classification["macro avg"]["f1-score"],precision:champion.calibrated_test.ranking["100"].precision}:null}
           openTriage={()=>navigate("Alert triage")} openGrade={openGrade} openModel={()=>navigate("Model performance")}/>}
@@ -169,7 +211,7 @@ export default function Home() {
         </div>}
         {section==="Active learning"&&<article className="panel"><div className="eyebrow">HISTORICAL EXPERIMENT</div><h2>Three-seed acquisition experiment</h2><p>Historical GUIDE grades simulate analyst labels. Candidate creation and promotion remain protected.</p><div className="grid">{report&&[100,400].map(budget=><div className="inset" key={budget}><h3>{budget} labels</h3>{["entropy","random"].map(strategy=>{const set=report.active_learning.rounds.filter(r=>r.labels===budget&&r.strategy===strategy);const avg=set.reduce((sum,r)=>sum+r.macro_f1,0)/set.length;return <Bar key={strategy} label={strategy} value={avg} detail={avg.toFixed(4)}/>;})}</div>)}</div></article>}
         {section==="Active learning"&&<AnalystPanel api={api}/>}
-        {section==="Documentation"&&<article className="panel"><h2>SOC-ATP</h2><p>CET433 Project 5 · AI SOC Alert Triage and Prioritization.</p><h3>Model and dataset</h3><p>Microsoft GUIDE v2. Calibrated Random Forest trained on observation-time incident features.</p><h3>Responsible review</h3><p>Risk scores guide triage. Verify the underlying evidence before an escalation or final disposition.</p><h3>Native deployment</h3><p>Open Start_SOC-ATP.command from the project folder. Use the Streamlit launcher as a backup.</p><a href="https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv">Open the Colab notebook</a></article>}
+        {section==="Documentation"&&<article className="panel"><h2>SOC-ATP</h2><p>AI SOC Alert Triage and Prioritization.</p><h3>Model and dataset</h3><p>Microsoft GUIDE v2. Calibrated Random Forest trained on observation-time incident features.</p><h3>Responsible review</h3><p>Risk scores guide triage. Verify the underlying evidence before an escalation or final disposition.</p><h3>Native deployment</h3><p>Open Start_SOC-ATP.command from the project folder. Use the Streamlit launcher as a backup.</p><a href="https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv">Open the Colab notebook</a></article>}
         </div>
       </main>
     </div>

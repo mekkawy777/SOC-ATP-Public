@@ -1,8 +1,16 @@
 # SOC-ATP
 
-**AI SOC Alert Triage and Prioritization** is CET433 Project 5. It helps SOC
+**AI SOC Alert Triage and Prioritization** helps SOC
 analysts rank incoming incidents, inspect model explanations and review
 uncertain examples for active learning.
+
+## Start on Windows or macOS
+
+On Windows 10/11 x64, install Python 3.12 and Node.js 22, extract the full
+release and double-click `Application\Start_SOC-ATP.bat`. Use
+`Stop_SOC-ATP.bat`, `Status_SOC-ATP.bat`, and `Copy_Admin_Token.bat`
+for local administration. On macOS, open the Application folder and follow
+the steps below.
 
 ## Start on macOS
 
@@ -17,6 +25,15 @@ also starts the protected training worker. The Streamlit backup is
 `Start_SOC-ATP_Streamlit.command`, and `./stop.sh` stops that backup.
 The local administrator credential is stored in the private
 `.runtime/analyst-token.txt` file. Keep it off shared documents and archives.
+
+## Upload incident CSVs
+
+The main dashboard accepts up to 20,000 incidents and 5 MiB in one CSV.
+Select **Alert triage → Upload CSV**. The dashboard sends batches of up to
+500 incidents and 1 MiB to the API, shows progress and combines completed
+results into one risk-ranked queue. Pagination, filters and export apply to
+that combined queue. A failed batch leaves the previous queue available.
+The Streamlit backup has its own 10,000-row limit.
 
 ## Model and evidence
 
@@ -38,3 +55,13 @@ contains the application code and project skills.
 The browser dashboard includes a keyboard command palette (Cmd/Ctrl+K), light and dark themes, and session-based risk and classification charts. See the [browser review](docs/qa/cinematic/review.md) and the [verified Colab run](docs/submission/COLAB_RUN.md).
 
 Docker is an optional future deployment method. Docker was not verified for this release.
+
+## Release and benchmark
+
+The calibrated Random Forest achieved macro F1 **0.626** on the temporal
+holdout, compared with **0.577** for the Logistic Regression baseline.
+Precision@100 was **72%**. These are historical evaluation results.
+
+[Final release download](https://github.com/mekkawy777/SOC-ATP/releases/download/v1.0.0/SOC-ATP_Final_Submission.zip)
+
+![SOC-ATP Overview](docs/qa/release-overview.jpg)

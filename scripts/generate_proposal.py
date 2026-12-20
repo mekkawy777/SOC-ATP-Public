@@ -16,7 +16,7 @@ def main():
     eda = json.loads(Path("artifacts/eda.json").read_text())
     base = metrics["baseline_test"]
     title = "SOC-ATP phase 1 proposal"
-    context = "CET433 • Elsewedy University of Technology • Fall 2026"
+    context = "Project Proposal"
     sections = [
         ("Problem and customer", "Enterprise SOCs and managed security service providers must triage more alerts than analysts can review immediately. SOC-ATP prioritizes incidents for review and keeps investigation decisions with the analyst."),
         ("Analyst workflow", "A detection becomes an alert and related alerts are grouped into an incident. The analyst checks the intake evidence, reviews the proposed priority, records a disposition and escalates when required."),

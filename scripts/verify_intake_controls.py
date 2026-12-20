@@ -34,12 +34,17 @@ def main():
         for filename, payload in (
             ("empty.csv", b""), ("missing.csv", b"IncidentId\nQA-01\n"),
             ("malformed.csv", b'OrgId,IncidentId\n"unfinished,QA-01'),
-            ("oversized.csv", b"x" * 1048577),
+            ("oversized.csv", b"x" * (5 * 1024 * 1024 + 1)),
         ):
             spec = {"name": filename, "mimeType": "text/csv", "buffer": payload}
-            if filename == "oversized.csv":
+            if filename != "missing.csv":
                 upload.set_input_files(spec)
-                expect(page.get_by_role("alert").filter(has_text="smaller than 1 MiB")).to_be_visible()
+                expected_error = {
+                    "empty.csv": "at least one incident",
+                    "malformed.csv": "unclosed quote",
+                    "oversized.csv": "no larger than 5 MiB",
+                }[filename]
+                expect(page.get_by_role("alert").filter(has_text=expected_error)).to_be_visible()
             else:
                 with page.expect_response(lambda rpt: rpt.url.endswith("/api/infer/csv")) as rejected:
                     upload.set_input_files(spec)
