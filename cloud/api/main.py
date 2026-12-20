@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from cloud.api.request_limits import RequestLimits
 
 from sentinelai.data import CLASSES
-from sentinelai.inference import REQUIRED, read_intake, score
+from sentinelai.inference import REQUIRED, IntakeError, read_intake, score
 
 ROOT = Path(os.getenv("SENTINELAI_ROOT", Path(__file__).resolve().parents[2]))
 MAX_BODY = 1024 * 1024
@@ -62,7 +62,7 @@ class Review(BaseModel):
     status: Literal["In review", "Reviewed", "Escalated"] = "Reviewed"
 
 
-app = FastAPI(title="SOC-ATP", version="1.0")
+app = FastAPI(title="SOC-ATP", version="1.1.0")
 app.add_middleware(RequestLimits, max_body=MAX_BODY, rate_per_minute=int(os.getenv("SENTINELAI_REQUESTS_PER_MINUTE", "60")))
 origins = [value.strip() for value in os.getenv("SENTINELAI_CORS_ORIGINS", "").split(",") if value.strip()]
 if origins:
@@ -122,8 +122,10 @@ def json_rows(frame):
 def validated(raw):
     try:
         return read_intake(raw)
+    except IntakeError as exc:
+        raise HTTPException(422, str(exc)) from exc
     except (ValueError, UnicodeError) as exc:
-        raise HTTPException(422, "Invalid intake CSV or inconsistent intake fields.") from exc
+        raise HTTPException(422, "Check CSV encoding and field types. Supply UTF-8 with one incident per row.") from exc
 
 
 def dataframe(incidents):
@@ -145,7 +147,12 @@ def ready():
 
 @app.get("/schema")
 def schema():
-    return {"required_csv_columns": REQUIRED, "classes": CLASSES, "csv_max_bytes": MAX_BODY}
+    from sentinelai.data import FEATURES
+    return {"schema_version": "intake-v1", "required_csv_columns": REQUIRED, "model_features": FEATURES, "classes": CLASSES,
+            "research_fields": ["DetectorId", "AlertTitle", "MitreTechniques", "SuspicionLevel"],
+            "research_fields_policy": "Excluded from deployed inference and feedback. SuspicionLevel assignment time is undocumented.",
+            "csv_max_bytes": MAX_BODY, "request_rows": 500, "dashboard_rows": 20000,
+            "dashboard_bytes": 5 * 1024 * 1024}
 
 
 @app.get("/model")

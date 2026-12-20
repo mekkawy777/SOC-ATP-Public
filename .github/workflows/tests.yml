@@ -91,7 +91,12 @@ jobs:
           New-Item -ItemType Directory -Path $stage
           gh release download "${{ github.event.release.tag_name }}" --repo "${{ github.repository }}" --pattern SOC-ATP_Final_Submission.zip --dir $stage
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Expand-Archive (Join-Path $stage SOC-ATP_Final_Submission.zip) -DestinationPath $stage
+          $archive = Join-Path $stage SOC-ATP_Final_Submission.zip
+          $asset = gh api "repos/${{ github.repository }}/releases/tags/${{ github.event.release.tag_name }}" | ConvertFrom-Json
+          $expected = ($asset.assets | Where-Object {$_.name -eq 'SOC-ATP_Final_Submission.zip'}).digest
+          $actual = 'sha256:' + (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
+          if (!$expected -or $actual -ne $expected) { throw 'Release asset digest mismatch.' }
+          Expand-Archive $archive -DestinationPath $stage
           Set-Location (Join-Path $stage SOC-ATP/Application)
           try {
             cmd /d /c Start_SOC-ATP.bat
@@ -103,7 +108,10 @@ jobs:
             $file = (Resolve-Path ../Demo_Data/GUIDE_100.csv).Path
             $rows = Invoke-RestMethod -Uri http://127.0.0.1:3000/api/infer/csv -Method Post -ContentType text/csv -InFile $file
             if ($rows.Count -ne 100) { throw 'Expected 100 inference results.' }
-            Write-Output 'Packaged Random Forest model scored all 100 records through Windows launchers.'
+            $env:PYTHONPATH = (Join-Path (Get-Location) src)
+            python -m pytest -q tests cloud/api
+            if ($LASTEXITCODE) { throw 'Packaged API regression failed.' }
+            Write-Output 'Packaged Random Forest model scored all 100 records through Windows launchers.' 
           } finally {
             cmd /d /c Stop_SOC-ATP.bat
             if ($LASTEXITCODE) { throw 'Packaged shutdown failed.' }

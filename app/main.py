@@ -10,6 +10,7 @@ import plotly.express as px
 import streamlit as st
 
 from sentinelai.business import forecast
+from sentinelai.study_view import read_view, comparison as show_study, acquisition
 from sentinelai.summaries import assist, summary_facts
 from sentinelai.data import CLASSES, FEATURES
 from sentinelai.active_learning import entropy, train_candidate
@@ -110,9 +111,11 @@ with investigation:
             except ValueError as exc:
                 st.error(str(exc))
 
+study = read_view(ROOT)
 with analytics:
+    show_study(study)
     metrics = pd.read_json(ROOT / "artifacts/metrics.json", typ="series")
-    st.subheader(bundle["name"])
+    st.subheader("Original Random Forest evaluation")
     st.dataframe(pd.DataFrame(metrics["comparison"]).T)
     lab = metrics["calibrated_test"]["confusion_labels"]
     matrix = pd.DataFrame(metrics["calibrated_test"]["confusion_matrix"], index=lab, columns=lab)
@@ -152,6 +155,7 @@ with feedback:
 
 
 with learning:
+    acquisition(study)
     if not (DEVELOPMENT / "pool.parquet").exists():
         st.info("Run benchmark training to create a development-only review pool.")
     else:
@@ -168,14 +172,14 @@ with learning:
         st.metric("Reviewed development incidents", len(seen))
         experiment_path = ROOT / "artifacts/active_learning.json"
         if experiment_path.exists():
-            with st.expander("Offline label acquisition experiment"):
+            with st.expander("Earlier acquisition experiment"):
                 rounds = pd.DataFrame(json.loads(experiment_path.read_text())["rounds"])
                 averages = rounds.groupby(["labels", "strategy"], as_index=False)[
                     ["macro_f1", "tp_recall"]
                 ].mean()
                 measure = st.radio("Development metric", ["macro_f1", "tp_recall"], horizontal=True)
                 st.plotly_chart(px.line(averages, x="labels", y=measure, color="strategy", markers=True))
-                st.caption("Historical GUIDE grades simulate analyst-provided labels.")
+                st.caption("These historical trials shared a starting sample. See the paired comparison above.")
 
         if not pending.empty:
             index = st.selectbox("Uncertain development incident", pending.index,

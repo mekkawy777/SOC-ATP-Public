@@ -1,0 +1,6 @@
+# Use a separate Python 3.12 environment. Never install into the live app.
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.8.0
+joblib==1.6.0
+pyarrow==20.0.0

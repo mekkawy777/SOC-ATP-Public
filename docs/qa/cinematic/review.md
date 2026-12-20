@@ -1,5 +1,5 @@
-# Cinematic UI acceptance
+# Browser design regression
 
-The existing Overview was reviewed before redesign. Three rendered directions were compared for intake visibility, scanability, contrast, density and use of space. Orbital Obsidian gave the intake action and model context the strongest hierarchy. Polar Glass informed the light theme. Signal Terminal concentrated the UI on dense tables and weakened the Overview hierarchy.
+The original cinematic design was preserved. The Model performance page adds six evidence views with matching styling. Controls cover validation thresholds, comparison, drift, corruption, SHAP and learning metrics. All five primary pages and six research views were inspected at 390, 768, 1024, 1280 and 1440 px in both themes. Wide tables scroll inside their panel and keep the first column visible on smaller screens; reduced-motion preferences are respected. No page-level horizontal overflow or page errors were observed.
 
-Browser coverage exercised all five pages at widths 390, 768, 1024, 1280 and 1440 in both themes. Local data populated the Overview after sample scoring. The command palette was tested for keyboard activation, selection, cancellation, focus restoration, no matches and opening the upload picker. The classification legend, triage filters and local SHAP explanations were exercised with real API results. Browser checks failed on unexpected network requests, viewport overflow or uncaught page exceptions. Desktop and mobile evidence is included alongside this record.
+Representative screenshots: [Overview](overview-1440-dark.png), [Alert triage](alert-triage-1440-light.png), [Joint study](../study/3-1440-dark.png). See [release verification](../v1.1-verification.md).

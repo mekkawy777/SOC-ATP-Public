@@ -1,15 +1,7 @@
-# SOC-ATP demo
+# Demonstration
 
-1. Start the dashboard with `./start.sh` or double-click `Start_SOC-ATP.command`.
-2. Open the held-out GUIDE queue. Explain the difference between a risk score,
-   a multiclass prediction and the analyst's final disposition.
-3. Select an incident and request the SHAP explanation. Describe the feature
-   contributions to the uncalibrated True Positive probability.
-4. Save a regular review, then confirm it in feedback history.
-5. Open Active learning and select an uncertain development incident.
-   Explain why feedback from the held-out demo cannot train a candidate.
-6. Save a confirmed development label and train a candidate. Discuss the
-   development gate and show the comparison. If the gate rejects it, show the
-   recorded reason and keep the existing champion.
-7. Present held-out metrics, review workload assumptions and the robustness
-   loss under missing categories.
+Start the native application and open localhost:3000. Upload GUIDE_100.csv from Demo_Data. Confirm the count and ranked risk, filter a grade, inspect an incident and generate SHAP. Export and compare with the separate historical label file.
+
+Open Model performance and choose Review policy, Independent study, Drift & robustness, SHAP and Learning curves. Discuss the common comparison and why the model schema remains approved. For large workload testing use GUIDE_20000.csv, then verify 40 requests and the full ranked output. Use a disposable extraction to demonstrate protected development feedback, candidate training, rejection/promotion and rollback.
+
+Never use the evaluation labels for live training. Explain cost assumptions and remaining human work. 

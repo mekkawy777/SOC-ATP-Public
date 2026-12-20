@@ -43,3 +43,36 @@ def test_bounded_upload_and_validation():
                        headers={"Content-Type": "text/csv"}).status_code == 413
     assert CLIENT.post("/infer/csv", content=b"invalid\nvalue",
                        headers={"Content-Type": "text/csv"}).status_code == 422
+
+
+def test_schema_and_safe_csv_roundtrip():
+    import pandas as pd
+    from io import BytesIO
+    from sentinelai.data import FEATURES
+    from sentinelai.inference import REQUIRED
+    schema=CLIENT.get("/schema").json()
+    assert schema["model_features"]==FEATURES and schema["required_csv_columns"]==REQUIRED
+    assert schema["request_rows"]==500 and schema["dashboard_rows"]==20000
+    sample=pd.read_csv(BytesIO(DEMO),dtype={"OrgId":str,"IncidentId":str,"AlertId":str}).head(1)
+    def send(frame):
+        return CLIENT.post("/infer/csv",content=frame.to_csv(index=False).encode(),headers={"Content-Type":"text/csv"})
+    plain=send(sample)
+    assert plain.status_code==200
+    assert send(sample.assign(DetectorId="unused",ActionGranular="ignored")).json()==plain.json()
+    assert send(sample.assign(ActualGrade="TruePositive")).status_code==422
+    assert send(pd.concat([sample,sample])).status_code==422
+    many=pd.concat([sample]*501,ignore_index=True)
+    many["IncidentId"]=many.index.astype(str)
+    assert send(many.iloc[:500]).status_code==200
+    assert send(many).status_code==422
+
+
+def test_csv_errors_do_not_echo_row_content():
+    raw = DEMO.splitlines()[:2]
+    fields = raw[1].split(b",")
+    fields[raw[0].split(b",").index(b"intake_alerts")] = b"private-free-text"
+    response = CLIENT.post("/infer/csv", content=raw[0] + b"\n" + b",".join(fields),
+                           headers={"Content-Type": "text/csv"})
+    assert response.status_code == 422
+    assert "intake_alerts" in response.json()["detail"]
+    assert "private-free-text" not in response.text

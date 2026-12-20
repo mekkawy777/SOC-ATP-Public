@@ -86,6 +86,15 @@ def train_candidate(template, current, base, pool, gate, calibration, policy, re
     from sklearn.frozen import FrozenEstimator
     from .evaluation import select_threshold
 
+    pieces = [base, pool, gate, calibration, policy]
+    if any(part.empty or part["Timestamp"].isna().any() for part in pieces):
+        raise ValueError("All candidate stages require a dated, nonempty partition.")
+    if any(a.Timestamp.max() >= b.Timestamp.min() for a, b in zip(pieces, pieces[1:])):
+        raise ValueError("Candidate partitions must be strictly chronological.")
+    if pd.concat([part[KEY].astype(str) for part in pieces], ignore_index=True).duplicated().any():
+        raise ValueError("An incident overlaps candidate partitions.")
+    if LABEL in pool:
+        raise ValueError("The live review pool must have no target labels.")
     labeled = approved_examples(pool, reviews).head(1000)
     if labeled.empty:
         raise ValueError("Complete at least one review from the development pool.")
@@ -93,12 +102,14 @@ def train_candidate(template, current, base, pool, gate, calibration, policy, re
     if combined.duplicated(KEY).any():
         raise ValueError("Duplicate incident in candidate training set.")
     candidate = clone(template).fit(combined[FEATURES], combined[LABEL])
+    # Both raw pipelines only saw data preceding this gate. The calibration
+    # window is later, and must never feed back into the gate comparison.
+    challenger = metrics(candidate, gate)
+    incumbent = metrics(current["pipeline"], gate)
     estimator = CalibratedClassifierCV(FrozenEstimator(candidate), method="sigmoid")
     estimator.fit(calibration[FEATURES], calibration[LABEL])
     column = list(estimator.classes_).index(TP)
     threshold, _ = select_threshold(policy[LABEL], estimator.predict_proba(policy[FEATURES])[:, column])
-    challenger = metrics(estimator, gate)
-    incumbent = metrics(current["calibrated"], gate)
     eligible = (
         challenger["macro_f1"] > incumbent["macro_f1"]
         and challenger["tp_recall"] >= incumbent["tp_recall"] - 0.01
@@ -106,4 +117,5 @@ def train_candidate(template, current, base, pool, gate, calibration, policy, re
     bundle = {"name": current["name"], "pipeline": candidate, "calibrated": estimator,
               "threshold": min(threshold, 1.0)}
     return bundle, {"candidate": challenger, "incumbent": incumbent,
-                    "eligible": bool(eligible), "approved_labels": len(labeled)}
+                    "eligible": bool(eligible), "approved_labels": len(labeled),
+                    "gate_basis": "Uncalibrated pipelines on the pre-calibration development gate"}

@@ -1,0 +1,1244 @@
+{
+  "baseline": 0.5770632411768607,
+  "threshold": 0.09,
+  "original_n": 8500,
+  "original_f1": 0.6256072825013484,
+  "classes": [
+    "BenignPositive",
+    "FalsePositive",
+    "TruePositive"
+  ],
+  "baseline_classes": [
+    {
+      "precision": 0.6719022687609075,
+      "recall": 0.5696670776818742,
+      "f1-score": 0.6165754704390765,
+      "support": 4055.0
+    },
+    {
+      "precision": 0.7236524537409493,
+      "recall": 0.6459605026929982,
+      "f1-score": 0.6826029216467463,
+      "support": 2785.0
+    },
+    {
+      "precision": 0.35520186335403725,
+      "recall": 0.5512048192771084,
+      "f1-score": 0.43201133144475923,
+      "support": 1660.0
+    }
+  ],
+  "classes_report": [
+    {
+      "precision": 0.6677773422187377,
+      "recall": 0.8401972872996301,
+      "f1-score": 0.7441301736376542,
+      "support": 4055.0
+    },
+    {
+      "precision": 0.8049426301853486,
+      "recall": 0.6549371633752245,
+      "f1-score": 0.7222332211443279,
+      "support": 2785.0
+    },
+    {
+      "precision": 0.5061837455830389,
+      "recall": 0.34518072289156626,
+      "f1-score": 0.41045845272206305,
+      "support": 1660.0
+    }
+  ],
+  "original_recall": 0.34518072289156626,
+  "original_brier": 0.1308293654083998,
+  "original_pr": 0.46114173907130535,
+  "policies": [
+    {
+      "ratio": 5,
+      "threshold": 0.165,
+      "reviewed": 4098,
+      "deferred": 4402,
+      "surfaced": 1384,
+      "missed": 276,
+      "non_tp_reviewed": 2714,
+      "non_tp_deferred": 4126,
+      "binary": [
+        [
+          4126,
+          2714
+        ],
+        [
+          276,
+          1384
+        ]
+      ],
+      "recall": 0.8337349397590361,
+      "precision": 0.337725719863348,
+      "hours": 341.5,
+      "deferred_hours": 366.8333333333333,
+      "cost": 5478,
+      "review_all_cost": 8500,
+      "review_all_hours": 708.3333333333334,
+      "delta_vs_all": -3022
+    },
+    {
+      "ratio": 20,
+      "threshold": 0.09,
+      "reviewed": 5813,
+      "deferred": 2687,
+      "surfaced": 1568,
+      "missed": 92,
+      "non_tp_reviewed": 4245,
+      "non_tp_deferred": 2595,
+      "binary": [
+        [
+          2595,
+          4245
+        ],
+        [
+          92,
+          1568
+        ]
+      ],
+      "recall": 0.944578313253012,
+      "precision": 0.26974023739893344,
+      "hours": 484.4166666666667,
+      "deferred_hours": 223.91666666666666,
+      "cost": 7653,
+      "review_all_cost": 8500,
+      "review_all_hours": 708.3333333333334,
+      "delta_vs_all": -847
+    },
+    {
+      "ratio": 50,
+      "threshold": 0.055,
+      "reviewed": 7723,
+      "deferred": 777,
+      "surfaced": 1651,
+      "missed": 9,
+      "non_tp_reviewed": 6072,
+      "non_tp_deferred": 768,
+      "binary": [
+        [
+          768,
+          6072
+        ],
+        [
+          9,
+          1651
+        ]
+      ],
+      "recall": 0.994578313253012,
+      "precision": 0.21377702965168977,
+      "hours": 643.5833333333334,
+      "deferred_hours": 64.75,
+      "cost": 8173,
+      "review_all_cost": 8500,
+      "review_all_hours": 708.3333333333334,
+      "delta_vs_all": -327
+    },
+    {
+      "ratio": 100,
+      "threshold": 0.04,
+      "reviewed": 8084,
+      "deferred": 416,
+      "surfaced": 1658,
+      "missed": 2,
+      "non_tp_reviewed": 6426,
+      "non_tp_deferred": 414,
+      "binary": [
+        [
+          414,
+          6426
+        ],
+        [
+          2,
+          1658
+        ]
+      ],
+      "recall": 0.9987951807228915,
+      "precision": 0.20509648688767937,
+      "hours": 673.6666666666666,
+      "deferred_hours": 34.666666666666664,
+      "cost": 8284,
+      "review_all_cost": 8500,
+      "review_all_hours": 708.3333333333334,
+      "delta_vs_all": -216
+    },
+    {
+      "ratio": 500,
+      "threshold": 0.0,
+      "reviewed": 8500,
+      "deferred": 0,
+      "surfaced": 1660,
+      "missed": 0,
+      "non_tp_reviewed": 6840,
+      "non_tp_deferred": 0,
+      "binary": [
+        [
+          0,
+          6840
+        ],
+        [
+          0,
+          1660
+        ]
+      ],
+      "recall": 1.0,
+      "precision": 0.1952941176470588,
+      "hours": 708.3333333333334,
+      "deferred_hours": 0.0,
+      "cost": 8500,
+      "review_all_cost": 8500,
+      "review_all_hours": 708.3333333333334,
+      "delta_vs_all": 0
+    }
+  ],
+  "independent_n": 16840,
+  "nominee": "rf",
+  "contrast": {
+    "delta": 0.09307803678569426,
+    "groups": 1482,
+    "replicates": 2000,
+    "unit": "OrgId",
+    "ci95": [
+      0.0584655215308759,
+      0.13571986438782038
+    ]
+  },
+  "models": [
+    {
+      "key": "base",
+      "name": "Logistic \u00b7 7 fields",
+      "raw_f1": 0.591676651699291,
+      "pr_auc": 0.4199835818242262,
+      "macro_f1": 0.4634507660395024,
+      "tp_recall": 0.0017730496453900709,
+      "brier": 0.15065863930811882,
+      "precision100": 0.78,
+      "cost20": 16516,
+      "weighted_f1": 0.5597800121560065,
+      "top_orgs": 28,
+      "review": {
+        "ratio": 20,
+        "threshold": 0.08416937589423348,
+        "reviewed": 16036,
+        "deferred": 804,
+        "surfaced": 3360,
+        "missed": 24,
+        "non_tp_reviewed": 12676,
+        "non_tp_deferred": 780,
+        "binary": [
+          [
+            780,
+            12676
+          ],
+          [
+            24,
+            3360
+          ]
+        ],
+        "recall": 0.9929078014184397,
+        "precision": 0.20952856073833873,
+        "hours": 1336.3333333333333,
+        "deferred_hours": 67.0,
+        "cost": 16516,
+        "review_all_cost": 16840,
+        "review_all_hours": 1403.3333333333333,
+        "delta_vs_all": -324
+      },
+      "macro_cv": null
+    },
+    {
+      "key": "rf0",
+      "name": "Deployed forest",
+      "raw_f1": 0.6222757590653413,
+      "pr_auc": 0.4742449323847834,
+      "macro_f1": 0.6353681369499299,
+      "tp_recall": 0.35638297872340424,
+      "brier": 0.1325079357770855,
+      "precision100": 0.74,
+      "cost20": 15027,
+      "weighted_f1": 0.6787573456842468,
+      "top_orgs": 35,
+      "review": {
+        "ratio": 20,
+        "threshold": 0.09,
+        "reviewed": 11507,
+        "deferred": 5333,
+        "surfaced": 3208,
+        "missed": 176,
+        "non_tp_reviewed": 8299,
+        "non_tp_deferred": 5157,
+        "binary": [
+          [
+            5157,
+            8299
+          ],
+          [
+            176,
+            3208
+          ]
+        ],
+        "recall": 0.9479905437352246,
+        "precision": 0.2787868254106196,
+        "hours": 958.9166666666666,
+        "deferred_hours": 444.4166666666667,
+        "cost": 15027,
+        "review_all_cost": 16840,
+        "review_all_hours": 1403.3333333333333,
+        "delta_vs_all": -1813
+      },
+      "macro_cv": null
+    },
+    {
+      "key": "lr",
+      "name": "Logistic \u00b7 enriched",
+      "raw_f1": 0.7097670972961,
+      "pr_auc": 0.6875993493903372,
+      "macro_f1": 0.7284859133198229,
+      "tp_recall": 0.4107565011820331,
+      "brier": 0.10367521578360636,
+      "precision100": 1.0,
+      "cost20": 13617,
+      "weighted_f1": 0.7639848532083872,
+      "top_orgs": 1,
+      "review": {
+        "ratio": 20,
+        "threshold": 0.027644032241820618,
+        "reviewed": 13377,
+        "deferred": 3463,
+        "surfaced": 3372,
+        "missed": 12,
+        "non_tp_reviewed": 10005,
+        "non_tp_deferred": 3451,
+        "binary": [
+          [
+            3451,
+            10005
+          ],
+          [
+            12,
+            3372
+          ]
+        ],
+        "recall": 0.9964539007092199,
+        "precision": 0.2520744561560888,
+        "hours": 1114.75,
+        "deferred_hours": 288.5833333333333,
+        "cost": 13617,
+        "review_all_cost": 16840,
+        "review_all_hours": 1403.3333333333333,
+        "delta_vs_all": -3223
+      },
+      "macro_cv": 0.6495377838718253
+    },
+    {
+      "key": "rf",
+      "name": "Forest \u00b7 enriched",
+      "raw_f1": 0.7106588603945475,
+      "pr_auc": 0.6862229172470984,
+      "macro_f1": 0.7284461737356241,
+      "tp_recall": 0.5268912529550828,
+      "brier": 0.10699326649247558,
+      "precision100": 1.0,
+      "cost20": 13080,
+      "weighted_f1": 0.7588662701485956,
+      "top_orgs": 1,
+      "review": {
+        "ratio": 20,
+        "threshold": 0.05032664877687003,
+        "reviewed": 11000,
+        "deferred": 5840,
+        "surfaced": 3280,
+        "missed": 104,
+        "non_tp_reviewed": 7720,
+        "non_tp_deferred": 5736,
+        "binary": [
+          [
+            5736,
+            7720
+          ],
+          [
+            104,
+            3280
+          ]
+        ],
+        "recall": 0.9692671394799054,
+        "precision": 0.29818181818181816,
+        "hours": 916.6666666666666,
+        "deferred_hours": 486.6666666666667,
+        "cost": 13080,
+        "review_all_cost": 16840,
+        "review_all_hours": 1403.3333333333333,
+        "delta_vs_all": -3760
+      },
+      "macro_cv": 0.6108169563034864
+    },
+    {
+      "key": "lgb",
+      "name": "LightGBM",
+      "raw_f1": 0.6932612241345013,
+      "pr_auc": 0.6742280204550211,
+      "macro_f1": 0.7202725845670068,
+      "tp_recall": 0.4518321513002364,
+      "brier": 0.10725213303443384,
+      "precision100": 1.0,
+      "cost20": 13699,
+      "weighted_f1": 0.7534213109777974,
+      "top_orgs": 1,
+      "review": {
+        "ratio": 20,
+        "threshold": 0.035101195977916354,
+        "reviewed": 12499,
+        "deferred": 4341,
+        "surfaced": 3324,
+        "missed": 60,
+        "non_tp_reviewed": 9175,
+        "non_tp_deferred": 4281,
+        "binary": [
+          [
+            4281,
+            9175
+          ],
+          [
+            60,
+            3324
+          ]
+        ],
+        "recall": 0.9822695035460993,
+        "precision": 0.26594127530202416,
+        "hours": 1041.5833333333333,
+        "deferred_hours": 361.75,
+        "cost": 13699,
+        "review_all_cost": 16840,
+        "review_all_hours": 1403.3333333333333,
+        "delta_vs_all": -3141
+      },
+      "macro_cv": 0.6279782408391354
+    },
+    {
+      "key": "cat",
+      "name": "CatBoost",
+      "raw_f1": 0.7652875282313975,
+      "pr_auc": 0.7301541501381491,
+      "macro_f1": 0.7639556211450008,
+      "tp_recall": 0.5115248226950354,
+      "brier": 0.09683984005910368,
+      "precision100": 0.98,
+      "cost20": 12958,
+      "weighted_f1": 0.7934409347140112,
+      "top_orgs": 6,
+      "review": {
+        "ratio": 20,
+        "threshold": 0.06771466993164606,
+        "reviewed": 11978,
+        "deferred": 4862,
+        "surfaced": 3335,
+        "missed": 49,
+        "non_tp_reviewed": 8643,
+        "non_tp_deferred": 4813,
+        "binary": [
+          [
+            4813,
+            8643
+          ],
+          [
+            49,
+            3335
+          ]
+        ],
+        "recall": 0.9855200945626478,
+        "precision": 0.27842711638003004,
+        "hours": 998.1666666666666,
+        "deferred_hours": 405.1666666666667,
+        "cost": 12958,
+        "review_all_cost": 16840,
+        "review_all_hours": 1403.3333333333333,
+        "delta_vs_all": -3882
+      },
+      "macro_cv": 0.7114632983456785
+    }
+  ],
+  "drift": [
+    {
+      "name": "Deployed forest",
+      "days": [
+        {
+          "n": 3210,
+          "macro_f1": 0.567487317594583,
+          "tp_recall": 0.10931174089068826,
+          "reviewed": 1733,
+          "missed": 45,
+          "recall": 0.9089068825910931,
+          "cost": 2633,
+          "day": "2024-06-13"
+        },
+        {
+          "n": 7103,
+          "macro_f1": 0.6003449794831098,
+          "tp_recall": 0.3154221912072575,
+          "reviewed": 4727,
+          "missed": 97,
+          "recall": 0.9323098394975575,
+          "cost": 6667,
+          "day": "2024-06-14"
+        },
+        {
+          "n": 2998,
+          "macro_f1": 0.640996499859052,
+          "tp_recall": 0.4332344213649852,
+          "reviewed": 2285,
+          "missed": 18,
+          "recall": 0.973293768545994,
+          "cost": 2645,
+          "day": "2024-06-15"
+        },
+        {
+          "n": 2666,
+          "macro_f1": 0.7055399534195548,
+          "tp_recall": 0.49206349206349204,
+          "reviewed": 2181,
+          "missed": 8,
+          "recall": 0.9858906525573192,
+          "cost": 2341,
+          "day": "2024-06-16"
+        },
+        {
+          "n": 863,
+          "macro_f1": 0.7194337666530091,
+          "tp_recall": 0.5972222222222222,
+          "reviewed": 581,
+          "missed": 8,
+          "recall": 0.9629629629629629,
+          "cost": 741,
+          "day": "2024-06-17"
+        }
+      ],
+      "support": [
+        {
+          "n": 381,
+          "macro_f1": 0.29893956456456455,
+          "tp_recall": 0.02631578947368421,
+          "reviewed": 225,
+          "missed": 4,
+          "recall": 0.8947368421052632,
+          "cost": 305,
+          "group": "unseen"
+        },
+        {
+          "n": 1072,
+          "macro_f1": 0.29392599995677543,
+          "tp_recall": 0.03076923076923077,
+          "reviewed": 672,
+          "missed": 33,
+          "recall": 0.8307692307692308,
+          "cost": 1332,
+          "group": "1-14"
+        },
+        {
+          "n": 1884,
+          "macro_f1": 0.34974092667521556,
+          "tp_recall": 0.06976744186046512,
+          "reviewed": 977,
+          "missed": 16,
+          "recall": 0.9069767441860465,
+          "cost": 1297,
+          "group": "15-199"
+        },
+        {
+          "n": 13503,
+          "macro_f1": 0.6616624801232365,
+          "tp_recall": 0.3984558576703592,
+          "reviewed": 9633,
+          "missed": 123,
+          "recall": 0.9587109768378651,
+          "cost": 12093,
+          "group": "200+"
+        }
+      ],
+      "stress": [
+        {
+          "n": 16840,
+          "macro_f1": 0.6353681369499299,
+          "tp_recall": 0.35638297872340424,
+          "reviewed": 11507,
+          "missed": 176,
+          "recall": 0.9479905437352246,
+          "cost": 15027,
+          "percent": 0,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.6008759964246659,
+          "tp_recall": 0.29609929078014185,
+          "reviewed": 12369,
+          "missed": 159,
+          "recall": 0.9530141843971631,
+          "cost": 15549,
+          "percent": 10,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.5607656751851048,
+          "tp_recall": 0.23552009456264775,
+          "reviewed": 13158,
+          "missed": 125,
+          "recall": 0.9630614657210402,
+          "cost": 15658,
+          "percent": 20,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.517232659561316,
+          "tp_recall": 0.18085106382978725,
+          "reviewed": 13871,
+          "missed": 118,
+          "recall": 0.9651300236406619,
+          "cost": 16231,
+          "percent": 30,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.4346594655360712,
+          "tp_recall": 0.10224586288416075,
+          "reviewed": 15012,
+          "missed": 79,
+          "recall": 0.9766548463356974,
+          "cost": 16592,
+          "percent": 50,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.6353681369499299,
+          "tp_recall": 0.35638297872340424,
+          "reviewed": 11507,
+          "missed": 176,
+          "recall": 0.9479905437352246,
+          "cost": 15027,
+          "percent": 0,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.6008759964246659,
+          "tp_recall": 0.29609929078014185,
+          "reviewed": 12369,
+          "missed": 159,
+          "recall": 0.9530141843971631,
+          "cost": 15549,
+          "percent": 10,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.5607656751851048,
+          "tp_recall": 0.23552009456264775,
+          "reviewed": 13158,
+          "missed": 125,
+          "recall": 0.9630614657210402,
+          "cost": 15658,
+          "percent": 20,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.517232659561316,
+          "tp_recall": 0.18085106382978725,
+          "reviewed": 13871,
+          "missed": 118,
+          "recall": 0.9651300236406619,
+          "cost": 16231,
+          "percent": 30,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.4346594655360712,
+          "tp_recall": 0.10224586288416075,
+          "reviewed": 15012,
+          "missed": 79,
+          "recall": 0.9766548463356974,
+          "cost": 16592,
+          "percent": 50,
+          "change": "unseen"
+        }
+      ]
+    },
+    {
+      "name": "Forest \u00b7 enriched",
+      "days": [
+        {
+          "n": 3210,
+          "macro_f1": 0.7192177342489692,
+          "tp_recall": 0.402834008097166,
+          "reviewed": 1966,
+          "missed": 8,
+          "recall": 0.9838056680161943,
+          "cost": 2126,
+          "day": "2024-06-13"
+        },
+        {
+          "n": 7103,
+          "macro_f1": 0.7094156436760745,
+          "tp_recall": 0.46266573621772505,
+          "reviewed": 4557,
+          "missed": 71,
+          "recall": 0.9504535938590369,
+          "cost": 5977,
+          "day": "2024-06-14"
+        },
+        {
+          "n": 2998,
+          "macro_f1": 0.7043603372680839,
+          "tp_recall": 0.5890207715133531,
+          "reviewed": 2104,
+          "missed": 12,
+          "recall": 0.9821958456973294,
+          "cost": 2344,
+          "day": "2024-06-15"
+        },
+        {
+          "n": 2666,
+          "macro_f1": 0.7669693085884823,
+          "tp_recall": 0.6472663139329806,
+          "reviewed": 1827,
+          "missed": 8,
+          "recall": 0.9858906525573192,
+          "cost": 1987,
+          "day": "2024-06-16"
+        },
+        {
+          "n": 863,
+          "macro_f1": 0.7868227853601182,
+          "tp_recall": 0.7268518518518519,
+          "reviewed": 546,
+          "missed": 5,
+          "recall": 0.9768518518518519,
+          "cost": 646,
+          "day": "2024-06-17"
+        }
+      ],
+      "support": [
+        {
+          "n": 381,
+          "macro_f1": 0.36393308853529166,
+          "tp_recall": 0.34210526315789475,
+          "reviewed": 236,
+          "missed": 3,
+          "recall": 0.9210526315789473,
+          "cost": 296,
+          "group": "unseen"
+        },
+        {
+          "n": 1072,
+          "macro_f1": 0.40913396094587595,
+          "tp_recall": 0.2564102564102564,
+          "reviewed": 666,
+          "missed": 18,
+          "recall": 0.9076923076923077,
+          "cost": 1026,
+          "group": "1-14"
+        },
+        {
+          "n": 1884,
+          "macro_f1": 0.7361099961772467,
+          "tp_recall": 0.45930232558139533,
+          "reviewed": 654,
+          "missed": 6,
+          "recall": 0.9651162790697675,
+          "cost": 774,
+          "group": "15-199"
+        },
+        {
+          "n": 13503,
+          "macro_f1": 0.7371404121533849,
+          "tp_recall": 0.5508559919436052,
+          "reviewed": 9444,
+          "missed": 77,
+          "recall": 0.9741524001342733,
+          "cost": 10984,
+          "group": "200+"
+        }
+      ],
+      "stress": [
+        {
+          "n": 16840,
+          "macro_f1": 0.7284461737356241,
+          "tp_recall": 0.5268912529550828,
+          "reviewed": 11000,
+          "missed": 104,
+          "recall": 0.9692671394799054,
+          "cost": 13080,
+          "percent": 0,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.7150047707407512,
+          "tp_recall": 0.48197399527186763,
+          "reviewed": 11950,
+          "missed": 84,
+          "recall": 0.975177304964539,
+          "cost": 13630,
+          "percent": 10,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.6970992919036293,
+          "tp_recall": 0.4284869976359338,
+          "reviewed": 12796,
+          "missed": 63,
+          "recall": 0.9813829787234043,
+          "cost": 14056,
+          "percent": 20,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.6654324246736038,
+          "tp_recall": 0.3608156028368794,
+          "reviewed": 13572,
+          "missed": 51,
+          "recall": 0.9849290780141844,
+          "cost": 14592,
+          "percent": 30,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.5852196091517573,
+          "tp_recall": 0.23729314420803782,
+          "reviewed": 14733,
+          "missed": 40,
+          "recall": 0.9881796690307328,
+          "cost": 15533,
+          "percent": 50,
+          "change": "missing"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.7284461737356241,
+          "tp_recall": 0.5268912529550828,
+          "reviewed": 11000,
+          "missed": 104,
+          "recall": 0.9692671394799054,
+          "cost": 13080,
+          "percent": 0,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.7141990868997606,
+          "tp_recall": 0.4728132387706856,
+          "reviewed": 11973,
+          "missed": 88,
+          "recall": 0.9739952718676123,
+          "cost": 13733,
+          "percent": 10,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.691702281051608,
+          "tp_recall": 0.4051418439716312,
+          "reviewed": 12800,
+          "missed": 63,
+          "recall": 0.9813829787234043,
+          "cost": 14060,
+          "percent": 20,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.6537313020525584,
+          "tp_recall": 0.3265366430260047,
+          "reviewed": 13567,
+          "missed": 52,
+          "recall": 0.9846335697399528,
+          "cost": 14607,
+          "percent": 30,
+          "change": "unseen"
+        },
+        {
+          "n": 16840,
+          "macro_f1": 0.5594493449974199,
+          "tp_recall": 0.18882978723404256,
+          "reviewed": 14848,
+          "missed": 29,
+          "recall": 0.9914302600472813,
+          "cost": 15428,
+          "percent": 50,
+          "change": "unseen"
+        }
+      ]
+    }
+  ],
+  "shap": [
+    {
+      "feature": "Category",
+      "mean_absolute_shap": 0.0554507412587759,
+      "mean_signed_shap": 0.007710148945955
+    },
+    {
+      "feature": "intake_evidence",
+      "mean_absolute_shap": 0.0553723431483748,
+      "mean_signed_shap": -0.0279568571094731
+    },
+    {
+      "feature": "EntityType",
+      "mean_absolute_shap": 0.0396854224624204,
+      "mean_signed_shap": -0.0074204636081206
+    },
+    {
+      "feature": "utc_weekday",
+      "mean_absolute_shap": 0.016587430724992,
+      "mean_signed_shap": 0.006898820393183
+    },
+    {
+      "feature": "EvidenceRole",
+      "mean_absolute_shap": 0.0146207233979206,
+      "mean_signed_shap": -3.1819417066537056e-05
+    },
+    {
+      "feature": "utc_hour",
+      "mean_absolute_shap": 0.0114031452788723,
+      "mean_signed_shap": 0.0043979309752445
+    },
+    {
+      "feature": "intake_alerts",
+      "mean_absolute_shap": 0.0,
+      "mean_signed_shap": 0.0
+    }
+  ],
+  "examples": [
+    {
+      "kind": "false_positive",
+      "actual": "FalsePositive",
+      "predicted": "TruePositive",
+      "priority": true,
+      "risk": 0.7174496862088509,
+      "expected_raw": 0.34451901766744886,
+      "raw_p": 0.7610917997635342,
+      "features": {
+        "Category": "CredentialAccess",
+        "EntityType": "CloudLogonRequest",
+        "EvidenceRole": "Related",
+        "intake_evidence": 3,
+        "intake_alerts": 1,
+        "utc_hour": 3,
+        "utc_weekday": 5
+      },
+      "contribution": {
+        "Category": 0.0766473444003726,
+        "EntityType": 0.19837690082955528,
+        "EvidenceRole": 0.03267266924955485,
+        "intake_evidence": 0.06319672798084124,
+        "intake_alerts": 0.0,
+        "utc_hour": 0.026009135501767016,
+        "utc_weekday": 0.01967000413399439
+      }
+    },
+    {
+      "kind": "false_negative",
+      "actual": "TruePositive",
+      "predicted": "FalsePositive",
+      "priority": false,
+      "risk": 0.08960692397250318,
+      "expected_raw": 0.34451901766744886,
+      "raw_p": 0.19074479425092802,
+      "features": {
+        "Category": "SuspiciousActivity",
+        "EntityType": "File",
+        "EvidenceRole": "Related",
+        "intake_evidence": 4,
+        "intake_alerts": 1,
+        "utc_hour": 9,
+        "utc_weekday": 6
+      },
+      "contribution": {
+        "Category": -0.00231891414718724,
+        "EntityType": -0.07713930414961465,
+        "EvidenceRole": -0.028286334084826815,
+        "intake_evidence": -0.06512632566860785,
+        "intake_alerts": 0.0,
+        "utc_hour": 0.007847980025084921,
+        "utc_weekday": 0.01124867460863079
+      }
+    }
+  ],
+  "pairs": 12,
+  "learning": [
+    {
+      "added": 0,
+      "macro_f1": {
+        "entropy": {
+          "mean": 0.5310087308441328,
+          "sd": 0.005142807146009943
+        },
+        "random": {
+          "mean": 0.5310087308441328,
+          "sd": 0.005142807146009943
+        },
+        "delta": 0.0,
+        "delta_sd": 0.0,
+        "wins": 0,
+        "paired_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "tp_recall": {
+        "entropy": {
+          "mean": 0.6011954406449819,
+          "sd": 0.033147838373045684
+        },
+        "random": {
+          "mean": 0.6011954406449819,
+          "sd": 0.033147838373045684
+        },
+        "delta": 0.0,
+        "delta_sd": 0.0,
+        "wins": 0,
+        "paired_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "added": 100,
+      "macro_f1": {
+        "entropy": {
+          "mean": 0.5309483084813044,
+          "sd": 0.006966993973194082
+        },
+        "random": {
+          "mean": 0.5301460862931805,
+          "sd": 0.0064400465080545095
+        },
+        "delta": 0.0008022221881236838,
+        "delta_sd": 0.004328860953533178,
+        "wins": 5,
+        "paired_ci95": [
+          -0.0019482048424205056,
+          0.003552649218667873
+        ]
+      },
+      "tp_recall": {
+        "entropy": {
+          "mean": 0.5944537114261884,
+          "sd": 0.04760956606886458
+        },
+        "random": {
+          "mean": 0.5918126216291354,
+          "sd": 0.056953660045097984
+        },
+        "delta": 0.002641089797053094,
+        "delta_sd": 0.02280709793791362,
+        "wins": 6,
+        "paired_ci95": [
+          -0.011849848888678354,
+          0.017132028482784542
+        ]
+      }
+    },
+    {
+      "added": 200,
+      "macro_f1": {
+        "entropy": {
+          "mean": 0.5329612653170568,
+          "sd": 0.006691292782005877
+        },
+        "random": {
+          "mean": 0.5322189849149487,
+          "sd": 0.0037799109265491547
+        },
+        "delta": 0.0007422804021080717,
+        "delta_sd": 0.003679871460580718,
+        "wins": 5,
+        "paired_ci95": [
+          -0.001595798377218043,
+          0.0030803591814341866
+        ]
+      },
+      "tp_recall": {
+        "entropy": {
+          "mean": 0.5999443981095357,
+          "sd": 0.038270135720399244
+        },
+        "random": {
+          "mean": 0.5827078120656103,
+          "sd": 0.04204774429480304
+        },
+        "delta": 0.017236586043925518,
+        "delta_sd": 0.022683378348124547,
+        "wins": 11,
+        "paired_ci95": [
+          0.0028242550352750254,
+          0.03164891705257601
+        ]
+      }
+    },
+    {
+      "added": 300,
+      "macro_f1": {
+        "entropy": {
+          "mean": 0.5336102170312164,
+          "sd": 0.006083044710259414
+        },
+        "random": {
+          "mean": 0.5309320263431144,
+          "sd": 0.004867642753151408
+        },
+        "delta": 0.0026781906881017856,
+        "delta_sd": 0.004206251576305775,
+        "wins": 9,
+        "paired_ci95": [
+          5.665939230375949e-06,
+          0.005350715436973195
+        ]
+      },
+      "tp_recall": {
+        "entropy": {
+          "mean": 0.609883236030025,
+          "sd": 0.033474908351736485
+        },
+        "random": {
+          "mean": 0.5941061996107867,
+          "sd": 0.04150279993504706
+        },
+        "delta": 0.015777036419238267,
+        "delta_sd": 0.01672773047838701,
+        "wins": 10,
+        "paired_ci95": [
+          0.005148743535434302,
+          0.026405329303042232
+        ]
+      }
+    },
+    {
+      "added": 400,
+      "macro_f1": {
+        "entropy": {
+          "mean": 0.5331090473890424,
+          "sd": 0.005767430441579453
+        },
+        "random": {
+          "mean": 0.5329276841699232,
+          "sd": 0.004300299348133868
+        },
+        "delta": 0.0001813632191191942,
+        "delta_sd": 0.004092110858987071,
+        "wins": 5,
+        "paired_ci95": [
+          -0.002418639977877736,
+          0.002781366416116124
+        ]
+      },
+      "tp_recall": {
+        "entropy": {
+          "mean": 0.6071726438698916,
+          "sd": 0.04185278465385574
+        },
+        "random": {
+          "mean": 0.5992493744787323,
+          "sd": 0.03937959754550153
+        },
+        "delta": 0.007923269391159301,
+        "delta_sd": 0.018353792722420974,
+        "wins": 8,
+        "paired_ci95": [
+          -0.0037381741522166806,
+          0.019584712934535283
+        ]
+      }
+    }
+  ],
+  "merge": {
+    "n": 9944,
+    "rows": [
+      {
+        "name": "Deployed forest",
+        "macro_f1": 0.6289484073211945,
+        "tp_recall": 0.35306122448979593,
+        "precision100": 0.58,
+        "brier": 0.1317840813524029,
+        "cost20": 8615,
+        "reviewed": 6855,
+        "missed": 88
+      },
+      {
+        "name": "Enriched Codex forest",
+        "macro_f1": 0.7189510262164266,
+        "tp_recall": 0.513265306122449,
+        "precision100": 1.0,
+        "brier": 0.10911706596967653,
+        "cost20": 7854,
+        "reviewed": 6474,
+        "missed": 69
+      },
+      {
+        "name": "Antigravity forest",
+        "macro_f1": 0.6848453893312577,
+        "tp_recall": 0.4306122448979592,
+        "precision100": 1.0,
+        "brier": 0.1137082239481253,
+        "cost20": 8035,
+        "reviewed": 6395,
+        "missed": 82
+      },
+      {
+        "name": "Antigravity \u00b7 masked suspicion",
+        "macro_f1": 0.682823783574903,
+        "tp_recall": 0.42806122448979594,
+        "precision100": 1.0,
+        "brier": 0.11384771812686423,
+        "cost20": 8031,
+        "reviewed": 6391,
+        "missed": 82
+      }
+    ],
+    "contrasts": {
+      "enriched": {
+        "delta": 0.09000261889523209,
+        "groups": 1224,
+        "replicates": 2000,
+        "unit": "OrgId",
+        "ci95": [
+          0.05430338975731392,
+          0.13415775333690297
+        ]
+      },
+      "ag": {
+        "delta": 0.05589698201006321,
+        "groups": 1224,
+        "replicates": 2000,
+        "unit": "OrgId",
+        "ci95": [
+          0.02401911124982632,
+          0.09338683678478993
+        ]
+      },
+      "ag_masked": {
+        "delta": 0.05387537625370853,
+        "groups": 1224,
+        "replicates": 2000,
+        "unit": "OrgId",
+        "ci95": [
+          0.022697773964362462,
+          0.09097574507936365
+        ]
+      }
+    }
+  },
+  "lifecycle": {
+    "pass_count": 3,
+    "total": 6
+  }
+}

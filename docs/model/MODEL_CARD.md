@@ -1,51 +1,14 @@
-# SOC-ATP model card
+# Model card · SOC-ATP v1.1.0
 
-## Intended use
+**Purpose.** Rank first-observation security incidents and support analyst validation. The application provides calibrated grade probabilities, a priority decision, a signed SHAP explanation of the pre-calibration TP probability, and authenticated review. Decisions stay under human control.
 
-The Random Forest prioritizes incident intake for defensive review by SOC analysts.
-Use the rank to organize human review. Analyst decisions, investigation status,
-and escalations remain separate from the model prediction. The benchmark
-provides no evidence that low-priority records can be safely closed.
+**Deployed model.** The original class-weighted Random Forest, 160 trees, maximum depth 24, minimum leaf size 8, seed 42, sigmoid calibration, and 0.09 risk cutoff. Original artifact SHA-256 `57c03e5341755c47196e2281ebaff68bc28f89d1babb586f981b361c25e247f2`. Seven prediction inputs and the label mapping are documented in [Dataset record](DATASET_RECORD.md). The candidate registry enforces compatible feature names, identity, class map, digest and parent model.
 
-## Model and evaluation
+**Original temporal benchmark (8,500 incidents).** Logistic regression macro F1 0.5771. Frozen forest macro F1 0.6256, weighted F1 0.6718, TP recall 0.3452, P@100 0.72, TP PR-AUC 0.4611, Brier 0.1308. At 9% risk, 5,813 are prioritized and 1,568 of 1,660 genuine incidents surfaced. 92 fell below the cutoff. Review-all costs 8,500 units versus 7,653 units under the 20:1 scenario. Estimated deferred immediate review is 223.9 hours at five minutes per incident. No analyst time savings were measured.
 
-Training uses historical Microsoft GUIDE incident grades and prediction-time
-features. The estimate applies to one organization–incident pair at its first
-observed evidence timestamp. A later development window calibrates output
-with a sigmoid. A separate window sets a 9% probability
-threshold under a 20-to-1 illustrative missed-incident versus review cost.
+**Independent research (16,840)**. Validation selected an enriched forest with macro F1 0.7284 against deployed forest 0.6354. Paired organization bootstrap gain 0.0931 (95% interval 0.0585–0.1357). CatBoost scored 0.7640 on the same holdout. The locked nominee was retained for evaluation. Its first 100 results concentrate in one organization and detector. The separately audited common 9,944-incident cohort measured macro F1 0.6289 deployed, 0.7190 enriched Codex, 0.6848 recovered Antigravity, 0.6828 Antigravity with SuspicionLevel masked. Both research schemas require additional fields, whose prediction-time availability has not been established for the existing intake and feedback pool.
 
-| Evaluation cohort | Incidents | Macro F1 | Precision@100 |
-|---|---:|---:|---:|
-| Temporal benchmark holdout | 8,500 | 0.626 | 72% |
-| Publisher test sample | 24,259 | 0.585 | 61% |
+**Limits and safeguards.** The labels represent historical dispositions, potentially affected by organizational practices. Privacy-preserving timestamps are distorted. Model performance varies across detector coverage and corruption. Manual verification and escalation remain essential. Prioritization is an aid to workload allocation with a visible below-threshold queue. Avoid automated closure, blocking, containment, or claims that a predicted TP is confirmed malicious. Apply access controls to sensitive reviews, restrict the runtime to localhost, and never load models from untrusted sources. Assess bias using operational cohorts with appropriate consent and privacy protections. Track prevalence, missingness, calibration, queue yield and false negatives over time.
 
-The publisher test sample was scored with the frozen model. Its macro F1
-and queue precision were lower than on the temporal benchmark holdout.
+**Model changes.** Training on the designated development pool requires protected reviewer approval. Raw candidate and incumbent pipelines are evaluated on the pre-calibration development gate. Gate improvement in macro F1 and TP recall within one percentage point are required. Separate confirmation promotes a candidate. Record review and model version, and roll back when necessary. Offline paired learning curves were inconclusive. See the [merge audit](../research/IMPLEMENTATION_MERGE.md) and release technical report.
 
-At the validation-selected threshold the benchmark prioritized
-5,813 incidents and left
-92 genuine incidents below the cutoff.
-The 223.9-hour workload estimate
-assumes five minutes per deferred immediate review.
-
-## Robustness and monitoring
-
-Macro F1 fell to 0.508 when 30%
-of values per categorical field were masked and
-0.512 when they were
-replaced with an unseen category. Track category missingness and novelty,
-analyst labels, calibration, and recall after deployment. The benchmark
-does not establish equal performance by organization or detector source.
-
-Kernel SHAP explains the True Positive probability before calibration.
-The explanation describes model behavior relative to 32 core training
-snapshots. Interpret attributions together with source evidence.
-
-## Updates
-
-Only approved development-pool labels can augment candidate training.
-Promotion requires a macro F1 gain on an independent gate and limits
-True Positive recall regression to one percentage point. Each eligible
-update needs manual promotion. Existing model artifacts remain available
-for rollback. The held-out benchmark is reserved for evaluation.

@@ -1,0 +1,58 @@
+{
+  "incident_count": 16840,
+  "chosen": "rf",
+  "same_nominee": true,
+  "independent_metric_differences": {
+    "rf0": {
+      "macro_f1": 0.0,
+      "tp_recall": 0.0,
+      "precision100": 0.0,
+      "brier": 0.0,
+      "cost20": 0
+    },
+    "base": {
+      "macro_f1": 0.0,
+      "tp_recall": 0.0,
+      "precision100": 0.0,
+      "brier": 0.0,
+      "cost20": 0
+    },
+    "lr": {
+      "macro_f1": 0.0,
+      "tp_recall": 0.0,
+      "precision100": 0.0,
+      "brier": 0.0,
+      "cost20": 0
+    },
+    "rf": {
+      "macro_f1": 0.0,
+      "tp_recall": 0.0,
+      "precision100": 0.0,
+      "brier": 0.0,
+      "cost20": 0
+    },
+    "lgb": {
+      "macro_f1": 0.0,
+      "tp_recall": 0.0,
+      "precision100": 0.0,
+      "brier": 0.0,
+      "cost20": 0
+    },
+    "cat": {
+      "macro_f1": 0.0,
+      "tp_recall": 0.0,
+      "precision100": 0.0,
+      "brier": 0.0,
+      "cost20": 0
+    }
+  },
+  "identical_learning_trajectory": true,
+  "equal_within_1e_6": true,
+  "source": "GUIDE v2, raw archive to new isolated directory, Python 3.12.0 arm64",
+  "prepared_partitions_equal": true,
+  "maximum_probability_delta": 2.7755575615628914e-16,
+  "maximum_cutoff_delta": 5.551115123125783e-17,
+  "identical_risk_orders": true,
+  "identical_policy_matrices": 30,
+  "identical_confusion_matrices": 6
+}

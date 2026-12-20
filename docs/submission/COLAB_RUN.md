@@ -1,14 +1,23 @@
-# SOC-ATP on Google Colab
+# Notebook execution and reproduction
 
-[Open the executed SOC-ATP notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv).
-Access follows its Google Drive permissions.
+The v1.1.0 integrated notebook contains 21 executed code cells. The dedicated exploration, baseline, training, evaluation and learning notebooks contain 7, 3, 5, 8 and 3 code cells respectively. All six completed in clean local Python 3.12 kernels with saved tables and figures. The integrated default mode reads pinned, saved probability and evaluation artifacts. It checks independent rankings, calibration, operational policies, joint comparison and paired learning statistics. Its preprocessing demonstration fits only a fitting-window transform.
 
-## Verified hosted evaluation
+[Open SOC-ATP in Colab](https://colab.research.google.com/github/mekkawy777/SOC-ATP-Public/blob/v1.1.0/notebooks/SOC-ATP.ipynb). A free CPU runtime can obtain the public v1.1.0 submission or use a manual upload. Select Runtime → Run all for saved-artifact evaluation. No personal Drive or compute purchase is needed.
 
-On December 15, 2026, Colab connected to a free Google Compute Engine CPU backend with Python 3.13.18. Run all completed seven code cells in order with execution counters [1] through [7]. The setup cell reported `SOC-ATP saved-artifact evaluation | Python 3.13.18` and Drive confirmed all changes were saved with outputs.
-
-To repeat this mode, upload the included `SOC-ATP_Colab_Demo.zip` in the Colab Files pane and select **Runtime → Run all**. The setup cell detects the demo archive, extracts it into the session and enables `SENTINELAI_NOTEBOOK_REUSE=1`. The resulting tables and figures read the saved benchmark, publisher test, error analysis, robustness and active-learning measurements. Session uploads expire when the runtime resets.
+The existing original hosted Colab notebook ran seven saved-artifact cells on 15 December 2026 using a Google Compute Engine CPU runtime (Python 3.13.18). The current 21-cell notebook has locally executed outputs. Hosted execution of the revised notebook requires an actual Colab runtime. Its training-reproduction mode is opt-in and requires Python 3.12. The default mode never fits a classifier.
 
 ## Training reproduction
 
-For a separate training reproduction, use Python 3.12 and the full portable project. Put the official GUIDE ZIP at `data/raw/guide.zip` inside the extracted project, set `SENTINELAI_PROJECT_DIR` to that directory, set `SENTINELAI_NOTEBOOK_REUSE=0` and optionally set `SENTINELAI_NOTEBOOK_INSTALL=1`. The verified Colab run used saved artifacts. Training reproduction remains a separate execution mode.
+On macOS or Windows, use the Python 3.12 environment and install requirements-research.txt. Run from Application:
+
+```sh
+python scripts/run_all.py --models
+python scripts/run_all.py --reproduce ../reproduction-run
+```
+
+The first verifies saved probabilities and re-scores the frozen model artifacts. The second refits the independent candidates, performs development-only paired learning and an isolated candidate verification in a newly created directory. For exact GUIDE data preparation also supply `--archive /path/to/guide.zip`. Use the v2 archive identified in the dataset record.
+
+Actual local recursive preparation from the raw archive reproduced the same five parquet files byte-for-byte. The new training reran 28 CV profiles, feature ablations, all fixed models, policy selection and 12 paired learning trajectories. All 30 reported comparison metrics matched. Largest probability delta 2.78e-16, maximum threshold delta 5.55e-17, all six risk orders and 30 policy matrices identical. Evidence is in docs/qa/reproduction.json. No production retraining was necessary.
+
+The cross-implementation experiment uses a separately frozen protocol and the original Antigravity model in its matching environment. See docs/research/IMPLEMENTATION_MERGE.md. 
+
