@@ -66,8 +66,7 @@ def run_one(root: Path):
 
     from sentinelai.active_learning import train_candidate
     from sentinelai.feedback import history
-    from sentinelai.file_lock import file_lock
-from sentinelai.model_registry import candidate_history, save_candidate
+    from sentinelai.model_registry import candidate_history, save_candidate
 
     with queue_lock(root):
         job = read_job(root)
