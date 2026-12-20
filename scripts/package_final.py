@@ -17,7 +17,18 @@ def main():
         def add(path, target):
             release.write(path, "SOC-ATP/" + target)
 
-        readme = (ROOT / "README.md").read_text().replace("(docs/qa/release-overview.jpg)", "(Application/docs/qa/release-overview.jpg)")
+        readme = (ROOT / "README.md").read_text()
+        for source, target in {
+            "docs/qa/release-overview.jpg": "Application/docs/qa/release-overview.jpg",
+            "docs/architecture/workflows.md": "Application/docs/architecture/workflows.md",
+            "docs/deployment/macOS.md": "Documentation/Installation.md",
+            "docs/model/MODEL_CARD.md": "Research/Model_Card.md",
+            "docs/qa/cinematic/review.md": "Documentation/Verification.md",
+            "docs/submission/COLAB_RUN.md": "Research/COLAB_RUN.md",
+        }.items():
+            readme = readme.replace(f"({source})", f"({target})")
+        readme = readme.replace("The editable materials and rubric audit are under `docs/submission/`.",
+                               "The documents are in `Documentation/`, `Presentations/` and `Research/`.")
         release.writestr("SOC-ATP/README.md", readme)
         for path in sorted(ROOT.iterdir()):
             if path.suffix in {".bat", ".command", ".sh"} or path.name in {"requirements.txt", "requirements-dev.txt"}:
@@ -42,6 +53,9 @@ def main():
             add(ROOT / f"data/processed/{name}.parquet", f"Application/data/processed/{name}.parquet")
         add(ROOT / "docs/qa/release-overview.jpg", "Application/docs/qa/release-overview.jpg")
         docs = ROOT / "docs/submission"
+        add(ROOT / "docs/model/MODEL_CARD.md", "Research/Model_Card.md")
+        release.writestr("SOC-ATP/Documentation/Installation.md",
+            "# Installation\n\nSee [README](../README.md#start-on-windows-or-macos) for the local launchers.\n")
         for source, target in {
             "Phase1_Proposal.pdf": "Documentation/Project_Proposal.pdf",
             "Phase2_Final_Report.pdf": "Documentation/Final_Technical_Report.pdf",
