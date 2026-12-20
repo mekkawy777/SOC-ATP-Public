@@ -1,5 +1,9 @@
 name: SOC-ATP checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
 permissions:
   contents: read
 jobs:
@@ -76,3 +80,31 @@ jobs:
           $output = cmd /d /c 'Copy_Admin_Token.bat 2>&1'
           if ($LASTEXITCODE -ne 1 -or $output -notmatch 'Start SOC-ATP') { throw 'Clipboard launcher must fail safely before startup.' }
           exit 0
+
+      - name: Verify the packaged model and local Windows services
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "SOC-ATP Démo"
+          New-Item -ItemType Directory -Path $stage
+          gh release download "${{ github.event.release.tag_name }}" --repo "${{ github.repository }}" --pattern SOC-ATP_Final_Submission.zip --dir $stage
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive (Join-Path $stage SOC-ATP_Final_Submission.zip) -DestinationPath $stage
+          Set-Location (Join-Path $stage SOC-ATP/Application)
+          try {
+            cmd /d /c Start_SOC-ATP.bat
+            if ($LASTEXITCODE) { throw 'Packaged startup failed.' }
+            cmd /d /c Start_SOC-ATP.bat
+            if ($LASTEXITCODE) { throw 'Duplicate startup check failed.' }
+            $ready = Invoke-RestMethod http://127.0.0.1:3000/api/ready
+            if ($ready.model -ne 'Random Forest') { throw 'Expected the packaged champion.' }
+            $file = (Resolve-Path ../Demo_Data/GUIDE_100.csv).Path
+            $rows = Invoke-RestMethod -Uri http://127.0.0.1:3000/api/infer/csv -Method Post -ContentType text/csv -InFile $file
+            if ($rows.Count -ne 100) { throw 'Expected 100 inference results.' }
+            Write-Output 'Packaged Random Forest model scored all 100 records through Windows launchers.'
+          } finally {
+            cmd /d /c Stop_SOC-ATP.bat
+            if ($LASTEXITCODE) { throw 'Packaged shutdown failed.' }
+          }
