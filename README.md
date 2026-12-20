@@ -43,7 +43,7 @@ The project includes the model and measured results needed for an offline
 demonstration after setup. See [architecture](docs/architecture/workflows.md),
 [deployment](docs/deployment/macOS.md) and the [model card](docs/model/MODEL_CARD.md).
 
-## Academic resources
+## Documentation and reproducibility
 
 The editable materials and rubric audit are under `docs/submission/`.
 The [Colab notebook](https://colab.research.google.com/drive/1O0ZHZtPnovqPBPlbjvTTr6G4xvXBt4Mv)
